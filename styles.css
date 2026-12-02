@@ -50,10 +50,9 @@ button:disabled{cursor:default}
 .hero p:not(.eyebrow){max-width:390px;color:var(--cream);font-size:1.04rem}
 .hero-actions,.button-row{display:flex;gap:13px 20px;align-items:center;flex-wrap:wrap;margin-top:27px}
 .hero-actions{margin-top:auto;padding-top:24px}
-.hero-picture{min-width:0;position:relative;display:grid;place-items:center;background:var(--media);overflow:hidden;padding:clamp(10px,1.3vw,24px)}
-.hero-picture video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
-.hero-caption{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;min-height:44px;background:var(--paper);color:var(--ink);padding:9px 20px;font-size:.875rem;font-weight:700}
-.hero-video-toggle{position:absolute;left:13px;bottom:13px;min-height:44px;padding:5px 10px;border:1px solid #f5eee5b8;background:#142019dc;color:var(--white);font-size:.8rem}
+.hero-picture{position:relative;display:block;min-width:0;min-height:0;background:var(--media);overflow:hidden}
+.hero-picture:focus-visible{outline-offset:-4px}
+.hero-picture video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 .button{display:inline-flex;justify-content:center;align-items:center;min-height:45px;padding:11px 21px;background:var(--forest);color:var(--white);border:1px solid var(--forest);font-size:.85rem;font-weight:700;text-align:center}
 .button:hover:not(:disabled){background:#36463b}
 .button.light{background:var(--paper);color:var(--ink);border-color:var(--paper)}
@@ -303,9 +302,7 @@ footer{background:var(--forest);color:var(--paper)}
   .hero p:not(.eyebrow){font-size:1rem}
   .hero-actions{margin-top:16px;padding-top:0;gap:8px 13px}
   .hero-actions .text-link{min-height:44px;display:inline-flex;align-items:center}
-  .hero-picture{aspect-ratio:16/9;min-height:0;padding:0}
-  .hero-video-toggle{left:8px;bottom:8px}
-  .hero-caption{right:8px;bottom:8px;padding:9px 11px}
+  .hero-picture{aspect-ratio:16/9}
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
   .section-head{align-items:flex-start;flex-direction:column;margin-bottom:17px}
   .story-split,.news,.editorial,.checkout,.club-dashboard,.help-grid,.receipt-layout,.lookbook-cover{grid-template-columns:1fr;gap:20px}

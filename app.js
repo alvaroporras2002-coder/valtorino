@@ -154,13 +154,10 @@
         <h1>Puerto de <em>Montaña.</em></h1><p>${t('Ropa y cultura automovilística.','Clothing and automotive culture.')}</p>
         <div class="hero-actions"><a href="#tienda" class="button light">${t('Ver colección','Shop collection')}</a><a class="text-link" href="#club">Drivers Club</a></div>
       </div>
-      <div class="hero-picture">
+      <a class="hero-picture" href="#tienda/gorras" aria-label="${t('Gorras de Valtorino','Valtorino caps')}">
         <video id="hero-video" src="./assets/puerto-de-montana-hero.mp4" poster="./assets/puerto-de-montana-poster.webp" width="1280" height="720"
-          muted loop playsinline preload="metadata" aria-label="${t('Video de la colección de gorras de Valtorino','Valtorino cap collection video')}"></video>
-        <button id="hero-video-toggle" class="hero-video-toggle" type="button" aria-controls="hero-video"
-          data-play="${t('Reproducir','Play')}" data-pause="${t('Pausar','Pause')}" hidden>${t('Reproducir','Play')}</button>
-        <a class="hero-caption" href="#tienda/gorras">${t('Ver gorras','Shop caps')}</a>
-      </div>
+          muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      </a>
     </section>
     <section class="shell section selection"><div class="section-head"><div><p class="eyebrow">Valtorino · Collection 001</p><h2>${t('La selección.','The selection.')}</h2></div><a class="text-link" href="#tienda">${t('Explorá las 35 piezas','Browse all 35 pieces')}</a></div>
       <div class="product-grid">${selection.map(id=>card(get(id))).join('')}</div>

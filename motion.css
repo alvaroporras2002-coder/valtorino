@@ -17,7 +17,6 @@
   .is-arriving .hero-copy>p:not(.eyebrow){animation:hero-prose .6s var(--ease-cut) .22s both}
   .is-arriving .hero-actions{animation:hero-action .58s var(--ease-cut) .32s both}
   .is-arriving .hero-picture video{animation:film-open .85s var(--ease-cut) .08s both}
-  .is-arriving .hero-caption{animation:film-caption .55s var(--ease-cut) .32s both}
   .is-arriving .page-head h1{animation:page-title .52s var(--ease-cut) both}
   .is-arriving .page-head>p{animation:hero-prose .52s var(--ease-cut) .07s both}
   .is-arriving .product-info{animation:product-in .46s var(--ease-cut) both}
@@ -42,9 +41,9 @@
   }
   [data-reveal]:focus-within{transition-delay:0s;transition-duration:.12s}
 
-  .button,.save-piece,.swatch,.size,.icon-button,.hero-video-toggle{transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .23s var(--ease-cut)}
-  .button:not(:disabled):hover,.hero-video-toggle:hover{transform:translateY(-2px)}
-  .button:not(:disabled):active,.hero-video-toggle:active,.save-piece:active{transform:translateY(1px)}
+  .button,.save-piece,.swatch,.size,.icon-button{transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .23s var(--ease-cut)}
+  .button:not(:disabled):hover{transform:translateY(-2px)}
+  .button:not(:disabled):active,.save-piece:active{transform:translateY(1px)}
   .swatch .dot{transition:transform .23s var(--ease-cut)}
   .swatch[aria-pressed="true"] .dot{transform:scale(1.19)}
   .thumb{transition:border-color .2s ease,background-color .2s ease,transform .23s var(--ease-cut)}
@@ -64,8 +63,7 @@
   @keyframes italic-rise{from{opacity:.15;transform:translateY(14px)}to{opacity:1;transform:none}}
   @keyframes hero-prose{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
   @keyframes hero-action{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
-  @keyframes film-open{from{opacity:.35;clip-path:inset(0 3% 0 3%)}to{opacity:1;clip-path:inset(0)}}
-  @keyframes film-caption{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes film-open{from{opacity:.84}to{opacity:1}}
   @keyframes page-title{from{opacity:.08;transform:translateY(13px)}to{opacity:1;transform:none}}
   @keyframes product-in{from{opacity:.2;transform:translateY(11px)}to{opacity:1;transform:none}}
   @keyframes bag-in{from{transform:translateX(100%)}to{transform:none}}

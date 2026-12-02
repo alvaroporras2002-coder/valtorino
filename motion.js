@@ -52,59 +52,35 @@
     }
   }
 
-  let video = null;
-  let control = null;
-  let userWantsPlay = null;
-  let mediaVisible = true;
-  let mediaObserver = null;
+  let activeVideo = null;
+  let videoObserver = null;
+  let videoVisible = false;
   let mounted = false;
 
-  function updateControl() {
-    if (!video || !control) return;
-    control.textContent = video.paused ? control.dataset.play : control.dataset.pause;
-  }
-
   function syncVideo() {
-    if (!video) return;
-    const allow = userWantsPlay ?? !preference.matches;
-    if (allow && mediaVisible && !document.hidden) {
-      const requested = video;
-      requested.play()?.catch(() => {
-        if (video === requested) updateControl();
-      });
-    } else {
-      video.pause();
-    }
-    updateControl();
+    if (!activeVideo) return;
+    if (videoVisible && !document.hidden && !preference.matches) activeVideo.play().catch(() => {});
+    else activeVideo.pause();
   }
 
   function mountVideo(root) {
-    mediaObserver?.disconnect();
-    video?.pause();
-    video = root.querySelector('#hero-video');
-    control = root.querySelector('#hero-video-toggle');
-    mediaVisible = true;
-    if (!video || !control) return;
-
+    const video = root.querySelector('#hero-video');
+    if (activeVideo === video) return;
+    videoObserver?.disconnect();
+    activeVideo?.pause();
+    activeVideo = video;
+    if (!video) return;
     video.muted = true;
-    video.addEventListener('play', updateControl);
-    video.addEventListener('pause', updateControl);
-    const currentVideo = video;
-    video.addEventListener('error', () => { if (video === currentVideo) control.hidden = true; }, {once:true});
-    control.hidden = false;
-    control.addEventListener('click', () => {
-      userWantsPlay = video.paused;
-      syncVideo();
-    });
-    if ('IntersectionObserver' in window) {
-      mediaObserver = new IntersectionObserver(entries => {
-        if (entries[0]?.target !== video) return;
-        mediaVisible = entries[0].isIntersecting;
+    videoVisible = !('IntersectionObserver' in window);
+    if (videoVisible) syncVideo();
+    else {
+      videoObserver = new IntersectionObserver(([entry]) => {
+        if (entry?.target !== activeVideo) return;
+        videoVisible = entry.isIntersecting;
         syncVideo();
       }, {threshold:.1});
-      mediaObserver.observe(video);
+      videoObserver.observe(video);
     }
-    syncVideo();
   }
 
   function mount(root, footer, navigation) {
@@ -136,10 +112,7 @@
 
   document.addEventListener('visibilitychange', syncVideo);
   preference.addEventListener?.('change', () => {
-    if (preference.matches) {
-      for (const target of pending) reveal(target);
-      userWantsPlay = null;
-    }
+    if (preference.matches) for (const target of pending) reveal(target);
     syncVideo();
   });
 
