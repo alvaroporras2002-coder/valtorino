@@ -1,22 +1,26 @@
 # Valtorino · Puerto de Montaña
 
-Muestrario bilingüe con catálogo, variantes, bolsa de compra y pedidos simulados. La aplicación está en `dist/` y no necesita un paso de compilación.
+Muestrario bilingüe con 35 productos y 315 fotos. El catálogo, las galerías, la bolsa y el recorrido de compra simulado se ejecutan en el navegador. Los archivos estáticos de la tienda están en la raíz del repositorio.
+
+## GitHub Pages
+
+En [Settings → Pages](https://github.com/alvaroporras2002-coder/valtorino/settings/pages), elegí **Deploy from a branch**, seleccioná **main** y **/(root)** y guardá. Una vez que GitHub termine el despliegue, la dirección de la tienda será [alvaroporras2002-coder.github.io/valtorino](https://alvaroporras2002-coder.github.io/valtorino/). Los siguientes cambios en esta rama se publican desde la misma fuente.
 
 ## Abrir en local
 
 ```sh
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8000
 ```
 
-Abrí http://localhost:8000. El catálogo tiene 35 fichas y 315 fotos. Las galerías se cargan por producto cuando se abre la ficha.
+Abrí http://localhost:8000. Las galerías se cargan por producto cuando se abre su ficha.
 
 ## Configuración de la tienda
 
-- `dist/catalog.js` contiene títulos bilingües, variantes de color, disponibilidad y precios base en colones.
-- `dist/app.js` contiene el umbral de retiro, la tarifa de envío y el tipo de cambio de demostración. El subtotal siempre se calcula sobre el precio base en CRC.
-- El idioma, la moneda y la bolsa se guardan en el navegador. Los datos de prueba que se ingresan en el pedido se mantienen en memoria y se descartan al finalizarlo.
-- Los precios, las medidas, la disponibilidad, los plazos y las fechas de novedades son de muestra. El checkout no cobra, no incorpora una pasarela y no envía pedidos.
-- Las imágenes son conceptuales. Revisar las muestras, las condiciones comerciales y el canal de atención antes de habilitar ventas reales.
+- `catalog.js` contiene títulos y descripciones en español e inglés, variantes de color, disponibilidad y precios base en colones.
+- `app.js` contiene el umbral de retiro, la tarifa de envío y el tipo de cambio de demostración. El subtotal siempre se calcula sobre el precio base en CRC.
+- El idioma, la moneda y la bolsa se guardan en el navegador. Los datos de prueba del pedido se mantienen en memoria hasta finalizar la simulación.
+- Los precios, las medidas, la disponibilidad, los plazos y las fechas de novedades son de muestra. El checkout simula pedidos localmente.
+- Revisá las muestras, las condiciones comerciales y el canal de atención antes de habilitar ventas reales en un alojamiento comercial.
 
 ## Referencias de precios y políticas
 
