@@ -18,6 +18,7 @@ Abrí http://localhost:8000. Las galerías se cargan por producto cuando se abre
 
 - `catalog.js` contiene títulos y descripciones en español e inglés, variantes de color, disponibilidad y precios base en colones.
 - `app.js` contiene el umbral de retiro, la tarifa de envío y el tipo de cambio de demostración. El subtotal siempre se calcula sobre el precio base en CRC.
+- En `clubEvents` de `app.js` se actualizan la fecha, la confirmación y los detalles del encuentro en ambos idiomas. Agregá sus fotos WebP a `assets/` e indicá el nombre sin extensión y el texto alternativo por idioma en `photos`. El calendario toma la fecha del mismo evento.
 - El idioma, la moneda y la bolsa se guardan en el navegador. Los datos de prueba del pedido se mantienen en memoria hasta finalizar la simulación.
 - Los precios, las medidas, la disponibilidad, los plazos y las fechas de novedades son de muestra. El checkout simula pedidos localmente.
 - Revisá las muestras, las condiciones comerciales y el canal de atención antes de habilitar ventas reales en un alojamiento comercial.
