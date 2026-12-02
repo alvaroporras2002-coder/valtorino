@@ -243,10 +243,12 @@
     const displayName = p.id==='01' && lang==='es' ? 'Camiseta boxy <em>Ala Baja</em>' : esc(name(p));
     return `<div class="shell"><p class="breadcrumb"><a href="#tienda">${t('Tienda','Shop')}</a> / ${category(p.category)}</p><div class="product-layout">
       <div class="product-gallery">
-        <div class="thumbs" role="group" aria-label="${t('Vistas de la pieza','Product views')}">${views().map((view,i)=>`<button class="thumb" type="button" data-view="${i}" aria-pressed="${selected.view===i}"><img src="${photos?.[i] || blank}" alt="" width="110" height="110"><span>${view}</span></button>`).join('')}</div>
+        <div class="thumbs" role="group" aria-label="${t('Vistas de la pieza','Product views')}">${views().map((view,i)=>`<button class="thumb" type="button" data-view="${i}" aria-pressed="${!selected.model&&selected.view===i}"><img src="${photos?.[i] || blank}" alt="" width="110" height="110"><span>${view}</span></button>`).join('')}
+          <button class="thumb thumb-model" id="model-open" type="button" aria-controls="product-model" aria-pressed="false"><span class="model-thumb-art" aria-hidden="true">3D</span><span>${t('Vista 3D','3D view')}</span></button>
+        </div>
         <div class="gallery-stage"><img class="product-main-photo" id="product-photo" src="${photo}" width="550" height="595" alt="${esc(name(p)+' · '+views()[selected.view])}">
           <button class="image-zoom" type="button" id="zoom-open" aria-haspopup="dialog">${t('Ampliar foto','Enlarge photo')}</button>
-          <p class="meta-note" id="gallery-message" role="status"></p></div>
+          <p class="meta-note" id="gallery-message" role="status"></p>${modelPanel(p)}</div>
       </div>
       <div class="product-info">${badge(p)}<h1>${displayName}</h1><p class="car">${esc(p.car)}</p><p class="price">${money(p.price)}${currency==='USD'?' <small>· '+t('aprox.','approx.')+'</small>':''}</p>
         <details class="product-detail" id="product-detail"${selected.view===2?' open':''}>
@@ -281,6 +283,103 @@
     if (!selected.size) return t('Elegir talla','Choose size');
     return p.state==='preorder' ? t('Añadir preventa','Add preorder') : purchaseLabel(p);
   }
+  function modelPanel(p) {
+    return `<section id="product-model" class="model-panel" aria-labelledby="model-heading" hidden>
+      <div class="model-heading"><h2 id="model-heading">${t('Vista 3D','3D view')}</h2><span id="model-color">${esc(p.colors[selected.color][lang])}</span></div>
+      <p class="model-status" id="model-status" role="status"></p>
+      <div class="model-stage" id="model-stage" hidden>
+        <canvas id="model-canvas" tabindex="0" width="600" height="640" aria-label="${t('Modelo 3D de','3D model of')} ${esc(name(p))}" aria-describedby="model-hint"></canvas>
+      </div>
+      <div class="model-toolbar" id="model-controls" hidden>
+        <button type="button" data-model-action="front">${t('Frente','Front')}</button>
+        <button type="button" data-model-action="back">${t('Espalda','Back')}</button>
+        <button type="button" data-model-action="top">${t('Arriba','Top')}</button>
+        <button type="button" data-model-action="zoomOut" aria-label="${t('Alejar','Zoom out')}">−</button>
+        <button type="button" data-model-action="zoomIn" aria-label="${t('Acercar','Zoom in')}">+</button>
+        <button type="button" data-model-action="reset">${t('Restablecer','Reset')}</button>
+      </div>
+      <p id="model-hint" class="model-note" hidden>${t('Arrastrá o usá las flechas para rotar la pieza. Usá + y − para acercar y alejar.','Drag or use the arrow keys to rotate the piece. Use + and − to zoom.')}</p>
+      <p class="model-note">${t('Representación conceptual. Los acabados y las medidas pueden variar.','Concept model. Finishes and measurements may vary.')}</p>
+      <div class="model-footer">
+        <button type="button" id="model-save" class="inline-action" disabled>${t('Descargar modelo · GLB','Download model · GLB')}</button>
+        <button type="button" id="model-close" class="inline-action">${t('Volver a las fotos','Back to photos')}</button>
+      </div>
+    </section>`;
+  }
+  const modelScripts = new Map();
+  let modelSession = null;
+  function fetchModelScript(file,api) {
+    if(window[api])return Promise.resolve();
+    if(!modelScripts.has(file))modelScripts.set(file,new Promise((resolve,reject)=>{
+      const script=doc.createElement('script');
+      script.src=`./${file}.js?v=coleccion-3d`;
+      script.onload=resolve;
+      script.onerror=()=>{modelScripts.delete(file);script.remove();reject(Error(file));};
+      doc.head.append(script);
+    }));
+    return modelScripts.get(file);
+  }
+  function releaseModel() {
+    modelSession?.viewer?.dispose();
+    modelSession=null;
+  }
+  function modelMode(active) {
+    selected.model=active;
+    $('product-model').hidden=!active;
+    $('product-photo').hidden=active;
+    $('zoom-open').hidden=active;
+    $('gallery-message').hidden=active;
+    $('model-open').setAttribute('aria-pressed',String(active));
+    content.querySelectorAll('[data-view]').forEach((button,i)=>button.setAttribute('aria-pressed',String(!active&&i===selected.view)));
+  }
+  async function openModel(p) {
+    if(modelSession)return;
+    modelMode(true);
+    const status=$('model-status');
+    status.textContent=t('Cargando la vista 3D…','Loading the 3D view…');
+    const session={viewer:null,model:null};
+    modelSession=session;
+    try {
+      await Promise.all([fetchModelScript('product-models','valtorinoModels'),fetchModelScript('product-viewer','valtorinoViewer')]);
+      if(modelSession!==session)return;
+      session.model=window.valtorinoModels.create(p,selected.color);
+      $('model-save').disabled=false;
+      const unavailable=()=>{
+        if(modelSession!==session)return;
+        $('model-stage').hidden=true;
+        $('model-controls').hidden=true;
+        $('model-hint').hidden=true;
+        status.textContent=t('Este navegador no pudo mostrar la vista 3D. Podés descargar el modelo o volver a las fotos.','This browser could not display the 3D view. You can download the model or return to the photos.');
+      };
+      try {
+        session.viewer=window.valtorinoViewer.mount($('model-canvas'),session.model,unavailable);
+        $('model-stage').hidden=false;
+        $('model-controls').hidden=false;
+        $('model-hint').hidden=false;
+        status.textContent='';
+      }catch{unavailable();}
+    }catch{
+      if(modelSession===session) status.textContent=t('No se pudo cargar el modelo. Volvé a las fotos para reintentar.','The model could not load. Return to photos to retry.');
+    }
+  }
+  function recolorModel(p) {
+    if(!selected.model)return;
+    $('model-color').textContent=p.colors[selected.color][lang];
+    if(!modelSession?.model)return;
+    modelSession.model=window.valtorinoModels.create(p,selected.color);
+    modelSession.viewer?.setModel(modelSession.model);
+  }
+  function saveModel(p) {
+    if(!modelSession?.model)return;
+    const label=`${name(p)} · ${p.colors[selected.color][lang]}`;
+    const bytes=window.valtorinoModels.glb(modelSession.model,label);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
+    const link=doc.createElement('a');
+    link.href=url;
+    link.download=`valtorino-${p.id}-${selected.color+1}.glb`;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
   let purchaseObserver;
   function mountProduct(p) {
     const photo = $('product-photo');
@@ -307,6 +406,14 @@
   }
   function chooseView(p, index) {
     selected.view = index;
+    if(selected.model){
+      releaseModel();
+      modelMode(false);
+      $('model-stage').hidden=true;
+      $('model-controls').hidden=true;
+      $('model-hint').hidden=true;
+      $('model-save').disabled=true;
+    }
     $('product-detail').open = index===2;
     applyGallery(p);
   }
@@ -353,7 +460,7 @@
     if ($('zoom-dialog')?.open) syncZoom(photo);
     content.querySelectorAll('[data-view]').forEach((button,i) => {
       button.querySelector('img').src = row[i];
-      button.setAttribute('aria-pressed',String(i===selected.view));
+      button.setAttribute('aria-pressed',String(!selected.model&&i===selected.view));
     });
     if ($('gallery-message')) $('gallery-message').textContent = '';
   }
@@ -654,6 +761,7 @@
   function render(scroll = true) {
     const route = current();
     if (route==='content') return;
+    releaseModel();
     const p = route.startsWith('producto/') ? get(route.split('/')[1]) : null;
     doc.documentElement.lang=t('es-CR','en');
     doc.title=(p?name(p)+' | Valtorino':'Valtorino | Puerto de Montaña');
@@ -665,6 +773,7 @@
     if (p) {
       content.innerHTML=productPage(p);
       mountProduct(p);
+      if(selected.model)openModel(p);
       fetchGallery(p).then(()=>applyGallery(p)).catch(()=>{
         if (current()==='producto/'+p.id && $('gallery-message')) $('gallery-message').textContent=t('No se pudo cargar esta galería. Recargá la página para reintentar.','The gallery failed to load. Reload the page to retry.');
       });
@@ -715,6 +824,18 @@
     const p=get(selected.id);
     if (p && current()==='producto/'+p.id) {
       if (element.hasAttribute('data-view')) chooseView(p, Number(element.dataset.view));
+      if (element.id==='model-open')openModel(p);
+      if (element.id==='model-close'){
+        chooseView(p,selected.view);
+        $('model-open').focus();
+      }
+      if (element.id==='model-save')saveModel(p);
+      if (element.hasAttribute('data-model-action') && modelSession?.viewer){
+        const action=element.dataset.modelAction;
+        if(action==='zoomIn')modelSession.viewer.zoomIn();
+        else if(action==='zoomOut')modelSession.viewer.zoomOut();
+        else modelSession.viewer.pose(action);
+      }
       if (element.matches('#product-detail > summary') && !$('product-detail').open) {
         event.preventDefault();
         chooseView(p,2);
@@ -726,6 +847,7 @@
         content.querySelectorAll('[data-color]').forEach(button=>button.setAttribute('aria-pressed',String(button===element)));
         $('product-color').textContent=p.colors[selected.color][lang];
         applyGallery(p);
+        recolorModel(p);
       }
       if (element.hasAttribute('data-size')) {
         selected.size=element.dataset.size;

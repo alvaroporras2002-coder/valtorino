@@ -2,6 +2,12 @@
 
 Muestrario bilingüe con 35 productos y 315 fotos. El catálogo, las galerías, la bolsa y el recorrido de compra simulado se ejecutan en el navegador. Los archivos estáticos de la tienda están en la raíz del repositorio.
 
+## Vistas de producto en 3D
+
+Cada ficha ofrece tres fotos y una cuarta vista 3D. Las 35 mallas se construyen en `product-models.js`. Cada malla se combina con los colores de `catalog.js` para cubrir las 105 variantes. El visor se carga al abrir esa vista y permite rotación con ratón, teclado o gestos, zoom y descarga de la variante en GLB.
+
+La vista interactiva requiere WebGL 2. Si el navegador no puede dibujarla, la ficha permite descargar el modelo o regresar a la galería. Los modelos representan las formas y los detalles del muestrario. Para verificar tolerancias milimétricas se necesitan medidas, patrones o escaneos físicos.
+
 ## GitHub Pages
 
 En [Settings → Pages](https://github.com/alvaroporras2002-coder/valtorino/settings/pages), elegí **Deploy from a branch**, seleccioná **main** y **/(root)** y guardá. Una vez que GitHub termine el despliegue, la dirección de la tienda será [alvaroporras2002-coder.github.io/valtorino](https://alvaroporras2002-coder.github.io/valtorino/). Los siguientes cambios en esta rama se publican desde la misma fuente.
