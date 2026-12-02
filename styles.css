@@ -106,12 +106,15 @@ label.field{display:grid;gap:6px}
 .catalog-main{padding-bottom:80px}
 .breadcrumb{font-size:.85rem;margin:27px 0;color:var(--muted)}
 .product-layout{display:grid;grid-template-columns:1.13fr .87fr;gap:clamp(25px,5vw,80px);padding-bottom:76px;align-items:start}
+.product-gallery{display:grid;grid-template-columns:clamp(68px,7vw,106px) minmax(0,1fr);align-items:start;gap:12px;min-width:0}
+.gallery-stage{min-width:0}
 .product-main-photo{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 45%;background:#c0b4a4}
-.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
-.thumb{border:1px solid transparent;background:none;padding:0;display:grid;text-align:left;gap:4px;color:var(--muted);font-size:.78rem}
+.thumbs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.thumb{border:1px solid transparent;background:none;padding:0;display:grid;text-align:left;gap:3px;color:var(--muted);font-size:.75rem;line-height:1.25;min-width:0}
 .thumb img{width:100%;aspect-ratio:1;object-fit:cover}
 .thumb[aria-pressed=true]{border-color:var(--forest);color:var(--ink)}
-.thumb span{padding:2px 6px 6px}
+.thumb span{padding:2px 6px 5px}
+.thumb:hover{border-color:var(--line)}
 .product-info h1{font-size:clamp(49px,5vw,78px);margin:10px 0}
 .product-info .car{color:var(--muted)}
 .price{font-size:1.45rem;margin:16px 0}
@@ -124,9 +127,26 @@ label.field{display:grid;gap:6px}
 .swatch[aria-pressed=true],.size[aria-pressed=true]{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest)}
 .product-info .button{width:100%;margin:20px 0 8px}
 .meta-note{color:var(--muted);font-size:.87rem;margin-top:8px}
+.save-piece{background:transparent;border:1px solid var(--line);color:var(--ink);padding:9px 13px;min-height:40px;font-size:.88rem;text-align:left}
+.save-piece:hover,.save-piece[aria-pressed="true"]{border-color:var(--forest);background:#e7decc}
+.product-info .save-piece{width:100%;margin-block:3px 8px}
+.catalog-main .save-piece{margin-top:10px}
 .error{color:#9c2c22;font-size:.87rem;font-weight:700}
 .editorial{display:grid;grid-template-columns:1.15fr 1fr;gap:55px;padding-bottom:85px}
 .editorial img{width:100%;height:100%;min-height:320px;object-fit:cover}
+.editorial-lead{align-items:center;padding-bottom:56px}
+.editorial-lead>img{aspect-ratio:3/2;min-height:0;object-fit:cover}
+.editorial-lead .editorial-copy .button{margin-top:4px}
+.story-chapters{padding-block:28px 76px;border-top:1px solid var(--line)}
+.story-chapters .section-head{align-items:baseline}
+.story-chapters .section-head h2{font-size:clamp(36px,5vw,70px)}
+.story-chapters .section-head .chapter-note{font-size:.85rem;margin-top:0;color:var(--muted)}
+.chapter-grid,.club-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.editorial-chapter img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--cream)}
+.editorial-chapter h3,.club-tools h2{font:400 1.72rem/1.15 var(--serif);letter-spacing:-.035em;margin:15px 0 7px}
+.editorial-chapter p,.club-tools p{color:var(--muted);max-width:42ch;margin-bottom:10px}
+.club-tools{background:var(--cream);padding-block:28px 45px}
+.club-tool-grid article{border-top:1px solid var(--line);padding-top:4px}
 .editorial-copy,.policy{max-width:740px}
 .editorial-copy p,.policy p{margin-bottom:16px}
 .policy h2,.editorial-copy h2,.checkout h2{font-size:2rem;margin:22px 0 13px}
@@ -209,6 +229,15 @@ footer{background:var(--deep);color:var(--cream)}
   .card-meta h3{font-size:1.07rem}
   .card-meta strong,.card-car{font-size:.78rem}
   .product-layout{padding-bottom:48px}
+  .product-gallery{grid-template-columns:clamp(53px,15vw,70px) minmax(0,1fr);gap:8px}
+  .thumbs{gap:7px}
+  .thumb{font-size:.68rem;gap:2px}
+  .thumb span{padding:1px 2px 4px}
+  .editorial-lead{padding-bottom:35px}
+  .story-chapters{padding-block:22px 48px}
+  .story-chapters .section-head{align-items:flex-start;gap:10px}
+  .chapter-grid,.club-tool-grid{grid-template-columns:1fr;gap:23px}
+  .editorial-chapter h3,.club-tools h2{margin-top:11px}
   .footer-inner{grid-template-columns:1fr 1fr;gap:18px}
   .footer-note{display:grid;gap:5px}
 }
