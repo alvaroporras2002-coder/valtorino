@@ -120,7 +120,13 @@
         <h1>Puerto de <em>Montaña.</em></h1><p>${t('Ropa y objetos inspirados en los clásicos europeos. Para salir a carretera, parar por café y seguir el día.','Clothing and objects inspired by European classics. For the road, a coffee stop and wherever the day leads.')}</p>
         <div class="hero-actions"><a href="#tienda" class="button light">${t('Comprar colección','Shop collection')}</a><a class="text-link" href="#club">${t('Conocé el Drivers Club','Meet the Drivers Club')}</a></div>
       </div>
-      <div class="hero-picture"><img src="./assets/hero.webp" fetchpriority="high" width="967" height="1450" alt="${t('Camiseta Ala Baja en hueso con el bolsillo abierto','Bone Ala Baja tee with its pocket flap lifted')}"><a class="hero-caption" href="#producto/01">${t('Ala Baja · 300 SL','Ala Baja · 300 SL')}</a></div>
+      <div class="hero-picture">
+        <video id="hero-video" src="./assets/puerto-de-montana-hero.mp4" poster="./assets/puerto-de-montana-poster.webp" width="1280" height="720"
+          muted loop playsinline preload="metadata" aria-label="${t('Video de la colección de gorras de Valtorino','Valtorino cap collection video')}"></video>
+        <button id="hero-video-toggle" class="hero-video-toggle" type="button" aria-controls="hero-video"
+          data-play="${t('Reproducir','Play')}" data-pause="${t('Pausar','Pause')}" hidden>${t('Reproducir','Play')}</button>
+        <a class="hero-caption" href="#tienda">${t('Gorras · Puerto de Montaña','Caps · Puerto de Montaña')}</a>
+      </div>
     </section>
     <div class="strip"><div class="shell"><span>${t('Envíos a todo Costa Rica','Shipping across Costa Rica')}</span><span>${t('Retiro en persona desde','Pickup from')} ${money(pickupMinimum)}</span><span>${t('Muestrario · Pedidos simulados','Showroom · Simulated orders')}</span></div></div>
     <section class="shell section"><div class="section-head"><div><p class="eyebrow">${t('Puerto de Montaña','Puerto de Montaña')}</p><h2>${t('La selección.','The selection.')}</h2></div><a class="text-link" href="#tienda">${t('Ver las 35 piezas','Browse all 35 pieces')}</a></div>
@@ -161,6 +167,7 @@
     $('catalog-results').innerHTML = `<div class="result-bar"><span role="status">${t(list.length+' productos',list.length+' products')}</span><span>${currency}${currency==='USD' ? ' · '+t('aproximados','approx.') : ''}</span></div>
       ${list.length ? `<div class="product-grid">${list.map(card).join('')}</div>` : `<p>${t('No encontramos piezas con esos filtros.','No pieces match those filters.')}</p><button class="button clear" id="clear-filters" type="button">${t('Limpiar filtros','Clear filters')}</button>`}`;
     syncCovers();
+    window.valtorinoMotion?.observe($('catalog-results'));
   }
   function productPage(p) {
     if (selected.id !== p.id) selected = {id:p.id,color:0,size:p.sized?'':'one',view:0};
@@ -202,8 +209,12 @@
     if (selected.id !== p.id || current() !== 'producto/'+p.id) return;
     const row = window.valtorinoGallery[p.id]?.[selected.color];
     if (!row || !$('product-photo')) return;
-    $('product-photo').src = row[selected.view];
-    $('product-photo').alt = name(p)+' · '+p.colors[selected.color][lang]+' · '+views()[selected.view];
+    const photo = $('product-photo');
+    if (photo.getAttribute('src') !== row[selected.view]) {
+      photo.src = row[selected.view];
+      window.valtorinoMotion?.photo(photo);
+    }
+    photo.alt = name(p)+' · '+p.colors[selected.color][lang]+' · '+views()[selected.view];
     content.querySelectorAll('[data-view]').forEach((button,i) => {
       button.querySelector('img').src = row[i];
       button.setAttribute('aria-pressed',String(i===selected.view));
@@ -381,6 +392,7 @@
   function refreshCart() {
     persist();
     $('bag-count').textContent = '('+count()+')';
+    window.valtorinoMotion?.pulse($('bag-count'));
     if (current()==='pedido' && !receipt) render(false);
     else drawBag();
   }
@@ -431,6 +443,7 @@
     drawBag();
     syncCovers();
     if (scroll) { window.scrollTo(0,0); content.focus({preventScroll:true}); }
+    window.valtorinoMotion?.mount(content, $('footer'), scroll);
   }
   doc.addEventListener('click',event=>{
     const element=event.target.closest('button,a');
@@ -467,10 +480,12 @@
       if (current() === 'garaje') {
         content.innerHTML = garagePage();
         syncCovers();
+        window.valtorinoMotion?.observe(content);
         (content.querySelector('[data-garage]') || $('garage-shop')).focus();
       } else {
         element.setAttribute('aria-pressed', String(!wasSaved));
         element.textContent = garageLabel(!wasSaved);
+        window.valtorinoMotion?.pulse(element);
       }
       showToast(wasSaved ? t('Pieza quitada de Mi Garaje', 'Piece removed from My Garage') : t('Pieza guardada en Mi Garaje', 'Piece saved to My Garage'));
     }
@@ -539,5 +554,9 @@
     script.onload=syncCovers;
     doc.head.append(script);
   }
-  requestAnimationFrame(()=>requestAnimationFrame(()=>doc.querySelector('.loader').classList.add('done')));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const loader = doc.querySelector('.loader');
+    loader.classList.add('done');
+    loader.setAttribute('aria-hidden', 'true');
+  }));
 })();

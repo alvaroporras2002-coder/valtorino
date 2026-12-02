@@ -1,0 +1,74 @@
+@media (prefers-reduced-motion: no-preference) {
+  :root{--ease-cut:cubic-bezier(.2,.7,.2,1)}
+  .js .loader img{animation:signature-in .56s var(--ease-cut) both}
+  .js .loader.done{display:grid;position:fixed;z-index:50;inset:0;background:var(--deep);place-content:center;justify-items:center;gap:20px;pointer-events:none;animation:loader-away .36s var(--ease-cut) both}
+  .logo{transition:opacity .22s ease,transform .25s var(--ease-cut)}
+  .logo:hover{opacity:.8;transform:translateY(-2px)}
+  .mainnav a{position:relative}
+  .mainnav a::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease-cut)}
+  .mainnav a:hover,.mainnav a[aria-current]{box-shadow:none}
+  .mainnav a:is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1)}
+  #bag-count{display:inline-block}
+  .mainnav.open{animation:menu-in .26s var(--ease-cut) both}
+
+  .is-arriving .hero-copy>.eyebrow{animation:hero-mark .48s var(--ease-cut) .05s both}
+  .is-arriving .hero h1{animation:headline-cut .71s var(--ease-cut) .07s both}
+  .is-arriving .hero h1 em{animation:italic-rise .74s var(--ease-cut) .14s both}
+  .is-arriving .hero-copy>p:not(.eyebrow){animation:hero-prose .6s var(--ease-cut) .22s both}
+  .is-arriving .hero-actions{animation:hero-action .58s var(--ease-cut) .32s both}
+  .is-arriving .hero-picture video{animation:film-open .85s var(--ease-cut) .08s both}
+  .is-arriving .hero-caption{animation:film-caption .55s var(--ease-cut) .32s both}
+  .is-arriving .page-head h1{animation:page-title .52s var(--ease-cut) both}
+  .is-arriving .page-head>p{animation:hero-prose .52s var(--ease-cut) .07s both}
+  .is-arriving .product-info{animation:product-in .46s var(--ease-cut) both}
+
+  [data-reveal]{--shift-y:15px;--shift-x:0px;--zoom:1;--fade:.04;--mask:0%;transition:opacity .55s var(--ease-cut),transform .67s var(--ease-cut),clip-path .67s var(--ease-cut);transition-delay:var(--reveal-delay,0ms)}
+  [data-reveal="strip"]{--shift-y:7px}
+  [data-reveal="heading"]{--shift-y:21px}
+  [data-reveal="filters"]{--shift-y:-8px}
+  [data-reveal="result"]{--shift-y:4px}
+  [data-reveal="card"]{--shift-y:20px;--zoom:.984}
+  [data-reveal="editorial-photo"]{--shift-y:5px;--zoom:.97;--mask:7%}
+  [data-reveal="editorial-copy"]{--shift-x:14px;--shift-y:0px}
+  [data-reveal="chapter"]{--shift-y:19px;--zoom:.991}
+  [data-reveal="club"]{--shift-x:-9px;--shift-y:8px}
+  [data-reveal="news-photo"]{--shift-y:11px;--mask:9%}
+  [data-reveal="news-item"]{--shift-x:10px;--shift-y:0px}
+  [data-reveal="policy"]{--shift-y:9px}
+  [data-reveal="summary"]{--shift-y:7px;--zoom:.975}
+  [data-reveal="footer"]{--shift-y:9px}
+  [data-reveal]:not([data-revealed]):not(:focus-within){
+    opacity:var(--fade);transform:translate(var(--shift-x),var(--shift-y)) scale(var(--zoom));clip-path:inset(0 0 var(--mask) 0)
+  }
+  [data-reveal]:focus-within{transition-delay:0s;transition-duration:.12s}
+
+  .button,.save-piece,.swatch,.size,.icon-button,.hero-video-toggle{transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .23s var(--ease-cut)}
+  .button:not(:disabled):hover,.hero-video-toggle:hover{transform:translateY(-2px)}
+  .button:not(:disabled):active,.hero-video-toggle:active,.save-piece:active{transform:translateY(1px)}
+  .swatch .dot{transition:transform .23s var(--ease-cut)}
+  .swatch[aria-pressed="true"] .dot{transform:scale(1.19)}
+  .thumb{transition:border-color .2s ease,background-color .2s ease,transform .23s var(--ease-cut)}
+  .thumb:hover{transform:translateX(2px)}
+  .thumb[aria-pressed="true"]{background-color:#e7decc}
+  .card-link .status{transition:transform .28s var(--ease-cut)}
+  .card-link:is(:hover,:focus-visible) .status{transform:translateY(-2px)}
+  .bag[open]{animation:bag-in .31s var(--ease-cut) both}
+  .bag[open]::backdrop{animation:backdrop-in .24s ease both}
+  .toast:not(:empty){animation:toast-rise .3s var(--ease-cut) both}
+
+  @keyframes signature-in{from{opacity:0;transform:translateY(7px) scale(.987)}to{opacity:1;transform:none}}
+  @keyframes loader-away{from{opacity:1}to{opacity:0;visibility:hidden}}
+  @keyframes menu-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+  @keyframes hero-mark{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:none}}
+  @keyframes headline-cut{from{opacity:.12;transform:translateY(18px);clip-path:inset(0 0 14% 0)}to{opacity:1;transform:none;clip-path:inset(-.15em -.12em)}}
+  @keyframes italic-rise{from{opacity:.15;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes hero-prose{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes hero-action{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes film-open{from{opacity:.35;clip-path:inset(0 3% 0 3%)}to{opacity:1;clip-path:inset(0)}}
+  @keyframes film-caption{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes page-title{from{opacity:.08;transform:translateY(13px)}to{opacity:1;transform:none}}
+  @keyframes product-in{from{opacity:.2;transform:translateY(11px)}to{opacity:1;transform:none}}
+  @keyframes bag-in{from{transform:translateX(100%)}to{transform:none}}
+  @keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+  @keyframes toast-rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+}
