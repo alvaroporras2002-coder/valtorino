@@ -1,0 +1,445 @@
+(() => {
+  'use strict';
+  const products = window.valtorinoCatalog;
+  const get = id => products.find(p => p.id === id);
+  const doc = document;
+  const content = doc.getElementById('content');
+  const bag = doc.getElementById('bag');
+  const $ = id => doc.getElementById(id);
+  const instagram = 'https://www.instagram.com/valtorino_/';
+  const sizes = ['S', 'M', 'L', 'XL'];
+  const shippingCRC = 3500;
+  const pickupMinimum = 45000;
+  const demoRate = 510;
+  const blank = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22/%3E';
+  function restore(key, normal) {
+    try { return JSON.parse(localStorage.getItem('valtorino:'+key)) ?? normal; }
+    catch { return normal; }
+  }
+  function persist() {
+    for (const [key, data] of Object.entries({lang, currency, cart})) {
+      try { localStorage.setItem('valtorino:'+key, JSON.stringify(data)); } catch { /* Local persistence is optional. */ }
+    }
+  }
+  let lang = restore('lang','es') === 'en' ? 'en' : 'es';
+  let currency = restore('currency','CRC') === 'USD' ? 'USD' : 'CRC';
+  function cleanCart(input) {
+    if (!Array.isArray(input)) return [];
+    const lines = new Map();
+    for (const line of input) {
+      const p = get(line?.id);
+      if (!p || p.state === 'soldout' || !p.colors[line.color] || !Number.isInteger(line.color)) continue;
+      if (p.sized ? !sizes.includes(line.size) : line.size !== 'one') continue;
+      if (!Number.isInteger(line.qty) || line.qty < 1) continue;
+      const key = p.id+'-'+line.color+'-'+line.size;
+      const prior = lines.get(key);
+      lines.set(key,{id:p.id,color:line.color,size:line.size,qty:Math.min(9,line.qty+(prior?.qty || 0))});
+    }
+    return [...lines.values()];
+  }
+  let cart = cleanCart(restore('cart',[]));
+  let selected = {id:'',color:0,size:'',view:0};
+  let filters = {q:'',category:'',state:'',sort:'featured'};
+  let checkout = {name:'', email:'', method:'ship', province:'', address:'', agreed:false};
+  let receipt = null;
+  let toastTimer;
+  const t = (es, en) => lang === 'es' ? es : en;
+  const name = p => p[lang];
+  const sizeText = sz => sz === 'one' ? t('Única','One size') : sz;
+  const categories = {
+    shirts:['Camisetas','Tops'], knits:['Sudaderas y tejidos','Sweats & knits'],
+    jackets:['Chaquetas','Jackets'], accessories:['Gorras y accesorios','Caps & accessories'],
+    objects:['Objetos','Objects']
+  };
+  const states = {stock:['Disponible','In stock'],preorder:['Preventa','Preorder'],soldout:['Agotado','Sold out']};
+  const label = kind => t(...states[kind]);
+  const category = kind => t(...categories[kind]);
+  const views = () => [t('Vista principal','Main view'),t('Otra perspectiva','Alternate view'),t('Detalle revelado','Hidden detail')];
+  const locale = () => t('es-CR','en-US');
+  const money = n => new Intl.NumberFormat(locale(), {style:'currency',currency,maximumFractionDigits:currency === 'CRC' ? 0 : 2,minimumFractionDigits:currency === 'CRC' ? 0 : 2}).format(currency === 'USD' ? n/demoRate : n);
+  const crc = n => new Intl.NumberFormat(locale(),{style:'currency',currency:'CRC',maximumFractionDigits:0,minimumFractionDigits:0}).format(n);
+  const total = () => cart.reduce((sum,x) => sum+get(x.id).price*x.qty,0);
+  const count = () => cart.reduce((sum,x) => sum+x.qty,0);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const heading = (eyebrow,title,intro='') => `<div class="page-head shell"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div>`;
+  const badge = p => `<span class="status ${p.state}">${label(p.state)}</span>`;
+  const formatDate = (year,month,day) => new Intl.DateTimeFormat(locale(),{dateStyle:'long',timeZone:'UTC'}).format(new Date(Date.UTC(year,month-1,day)));
+  const igLink = `<a href="${instagram}" target="_blank" rel="noopener noreferrer">@valtorino_</a>`;
+  function showToast(message) {
+    $('toast').textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').textContent = ''; },3600);
+  }
+  function navLink(route, text, active) {
+    return `<a href="#${route}"${active === route ? ' aria-current="page"' : ''}>${text}</a>`;
+  }
+  function header(route) {
+    const active = route.startsWith('producto/') ? 'tienda' : route;
+    $('header').className = 'navbar';
+    $('header').innerHTML = `<div class="shell navinner">
+      <a href="#inicio" class="logo" aria-label="Valtorino"><img src="./assets/Firma-hueso.svg" alt="Valtorino" width="135" height="38"></a>
+      <nav class="mainnav" id="mainnav" aria-label="${t('Navegación principal','Main navigation')}">
+        ${navLink('tienda',t('Tienda','Shop'),active)}${navLink('historia',t('Nuestra historia','Our story'),active)}
+        ${navLink('ruta',t('La ruta','The route'),active)}${navLink('club','Drivers Club',active)}${navLink('novedades',t('Novedades','News'),active)}
+      </nav><div class="navtools">
+        <button type="button" class="mobile-menu" id="menu-toggle" aria-expanded="false" aria-controls="mainnav">${t('Menú','Menu')}</button>
+        <select id="language" aria-label="${t('Idioma','Language')}"><option value="es"${lang==='es'?' selected':''}>ES</option><option value="en"${lang==='en'?' selected':''}>EN</option></select>
+        <select id="currency" aria-label="${t('Moneda','Currency')}"><option value="CRC"${currency==='CRC'?' selected':''}>CRC</option><option value="USD"${currency==='USD'?' selected':''}>USD</option></select>
+        <button type="button" class="bag-trigger" id="bag-open">${t('Bolsa','Bag')} <span id="bag-count">(${count()})</span></button>
+      </div></div>`;
+  }
+  function footer() {
+    $('footer').innerHTML = `<div class="shell footer-inner">
+      <div class="footer-brand"><a href="#inicio"><img src="./assets/Firma-hueso.svg" alt="Valtorino" width="155" height="43"></a><p>The Art of Dressing as you Drive</p><p>Costa Rica</p></div>
+      <div><h2>${t('Colección','Collection')}</h2><a href="#tienda">${t('Tienda','Shop')}</a><a href="#historia">${t('Nuestra historia','Our story')}</a><a href="#ruta">${t('La ruta','The route')}</a><a href="#club">Drivers Club</a><a href="#novedades">${t('Novedades','News')}</a></div>
+      <div><h2>${t('Información','Information')}</h2><a href="#tallas">${t('Guía de tallas','Size guide')}</a><a href="#cuidados">${t('Cuidados','Care')}</a><a href="#envios">${t('Envíos y cambios','Shipping & returns')}</a><a href="#contacto">${t('Contacto','Contact')}</a></div>
+      <div><h2>Instagram</h2>${igLink}</div>
+    </div><div class="shell footer-note"><span>© ${new Date().getFullYear()} Valtorino</span><span>${t('Muestrario · Pedidos de demostración','Showroom · Demo orders')}${currency==='USD' ? ' · '+t('USD aproximados','Approximate USD') : ''}</span></div>`;
+  }
+  function card(p) {
+    return `<article class="card"><a class="card-link" href="#producto/${p.id}">
+      <div class="card-image"><img data-cover="${p.id}" src="${window.valtorinoCovers[p.id] || blank}" alt="${esc(name(p))}" width="400" height="460" loading="lazy">${badge(p)}</div>
+      <div class="card-meta"><h3>${esc(name(p))}</h3><strong>${money(p.price)}</strong></div>
+      <p class="card-car">${esc(p.car)}</p></a></article>`;
+  }
+  const featured = ['01','16','18','22','27','32'].map(get);
+  function news() {
+    return `<div class="news">
+      <img src="./assets/upcoming.webp" width="800" height="650" loading="lazy" alt="${t('Prendas y tejidos en tonos de la colección','Garments and fabrics in collection tones')}">
+      <div class="news-list">
+        <article class="news-entry"><p class="eyebrow">${formatDate(2027,1,17)} · ${t('Fecha propuesta','Proposed date')}</p><h3>${t('Primera salida del club','First club drive')}</h3><p>${t('Una mañana de clásicos, café y conversación. Lugar y hora por anunciar.','A morning of classic cars, coffee and conversation. Location and time to be announced.')}</p></article>
+        <article class="news-entry"><p class="eyebrow">${formatDate(2027,2,7)} · ${t('Vista previa','Preview')}</p><h3>${t('Sobrecamisa Paso Alto','High Pass overshirt')}</h3><p>${t('Sarga color piedra, bolsillos amplios y un detalle de ruta por descubrir. Una pieza futura fuera de venta.','Stone twill, roomy pockets and a route detail to discover. A future piece outside the active shop.')}</p></article>
+        <p>${t('Seguí los anuncios en','Follow announcements on')} ${igLink}.</p>
+      </div></div>`;
+  }
+  function home() {
+    return `<section class="hero">
+      <div class="hero-copy"><p class="eyebrow">${t('Colección 001 · Costa Rica','Collection 001 · Costa Rica')}</p>
+        <h1>Puerto de <em>Montaña.</em></h1><p>${t('Ropa y objetos inspirados en los clásicos europeos. Para salir a carretera, parar por café y seguir el día.','Clothing and objects inspired by European classics. For the road, a coffee stop and wherever the day leads.')}</p>
+        <div class="hero-actions"><a href="#tienda" class="button light">${t('Comprar colección','Shop collection')}</a><a class="text-link" href="#club">${t('Conocé el Drivers Club','Meet the Drivers Club')}</a></div>
+      </div>
+      <div class="hero-picture"><img src="./assets/hero.webp" fetchpriority="high" width="967" height="1450" alt="${t('Camiseta Ala Baja en hueso con el bolsillo abierto','Bone Ala Baja tee with its pocket flap lifted')}"><a class="hero-caption" href="#producto/01">${t('Ala Baja · 300 SL','Ala Baja · 300 SL')}</a></div>
+    </section>
+    <div class="strip"><div class="shell"><span>${t('Envíos a todo Costa Rica','Shipping across Costa Rica')}</span><span>${t('Retiro en persona desde','Pickup from')} ${money(pickupMinimum)}</span><span>${t('Muestrario · Pedidos simulados','Showroom · Simulated orders')}</span></div></div>
+    <section class="shell section"><div class="section-head"><div><p class="eyebrow">${t('Puerto de Montaña','Puerto de Montaña')}</p><h2>${t('La selección.','The selection.')}</h2></div><a class="text-link" href="#tienda">${t('Ver las 35 piezas','Browse all 35 pieces')}</a></div>
+      <div class="product-grid">${featured.map(card).join('')}</div>
+    </section>
+    <section class="story-split"><img src="./assets/route.webp" alt="${t('Auto clásico y prenda de la colección en carretera de montaña','Classic car and collection piece on a mountain road')}" loading="lazy"><div class="story-copy">
+      <p class="eyebrow">Valtorino Drivers Club</p><h2>${t('Nos vemos en la ruta.','See you on the road.')}</h2>
+      <p>${t('El mismo gusto por los clásicos, los detalles y las buenas paradas. Un club que empieza con una salida entre amigos.','A shared taste for classics, small details and good stops. A club that starts with a drive among friends.')}</p>
+      <a href="#club" class="button clear">${t('Explorar el club','Explore the club')}</a></div>
+    </section>
+    <section class="section upcoming"><div class="shell"><div class="section-head"><div><p class="eyebrow">${t('En preparación','In the works')}</p><h2>${t('Lo que viene.','What’s next.')}</h2></div><a class="text-link" href="#novedades">${t('Ver novedades','See what’s new')}</a></div>${news()}</div></section>`;
+  }
+  function option(value,text,current) {
+    return `<option value="${value}"${value===current?' selected':''}>${text}</option>`;
+  }
+  function filterProducts() {
+    const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const q = normalize(filters.q.trim());
+    const list = products.filter(p => (!filters.category || filters.category===p.category)
+      && (!filters.state || filters.state===p.state) && (!q || normalize(`${p.es} ${p.en} ${p.car}`).includes(q)));
+    if (filters.sort === 'price-up') list.sort((a,b) => a.price-b.price);
+    if (filters.sort === 'price-down') list.sort((a,b) => b.price-a.price);
+    if (filters.sort === 'featured') list.sort((a,b) => Number(b.featured)-Number(a.featured) || a.id.localeCompare(b.id));
+    return list;
+  }
+  function catalogPage() {
+    return heading(t('Colección 001','Collection 001'),t('La tienda.','The shop.'),t('35 piezas de Puerto de Montaña. Elegí una para ver sus colores, tallas y el detalle que esconde.','35 pieces from Puerto de Montaña. Open a product to see its colors, sizes and hidden detail.'))+
+      `<section class="shell catalog-main"><div class="filters">
+        <label class="field">${t('Buscar','Search')}<input id="catalog-search" type="search" value="${esc(filters.q)}" placeholder="${t('Producto, modelo de auto…','Product, car model…')}"></label>
+        <label class="field">${t('Categoría','Category')}<select id="filter-category">${option('',t('Todas','All'),filters.category)}${Object.keys(categories).map(c=>option(c,category(c),filters.category)).join('')}</select></label>
+        <label class="field">${t('Disponibilidad','Availability')}<select id="filter-state">${option('',t('Todas','All'),filters.state)}${Object.keys(states).map(s=>option(s,label(s),filters.state)).join('')}</select></label>
+        <label class="field">${t('Ordenar','Sort')}<select id="filter-sort">${option('featured',t('Destacados','Featured'),filters.sort)}${option('price-up',t('Menor precio','Price: low to high'),filters.sort)}${option('price-down',t('Mayor precio','Price: high to low'),filters.sort)}</select></label>
+      </div><div id="catalog-results"></div></section>`;
+  }
+  function catalogResults() {
+    if (!$('catalog-results')) return;
+    const list = filterProducts();
+    $('catalog-results').innerHTML = `<div class="result-bar"><span role="status">${t(list.length+' productos',list.length+' products')}</span><span>${currency}${currency==='USD' ? ' · '+t('aproximados','approx.') : ''}</span></div>
+      ${list.length ? `<div class="product-grid">${list.map(card).join('')}</div>` : `<p>${t('No encontramos piezas con esos filtros.','No pieces match those filters.')}</p><button class="button clear" id="clear-filters" type="button">${t('Limpiar filtros','Clear filters')}</button>`}`;
+    syncCovers();
+  }
+  function productPage(p) {
+    if (selected.id !== p.id) selected = {id:p.id,color:0,size:p.sized?'':'one',view:0};
+    const photos = window.valtorinoGallery[p.id]?.[selected.color];
+    const photo = photos?.[selected.view] || window.valtorinoCovers[p.id] || blank;
+    return `<div class="shell"><p class="breadcrumb"><a href="#tienda">${t('Tienda','Shop')}</a> / ${category(p.category)}</p><div class="product-layout">
+      <div><img class="product-main-photo" id="product-photo" src="${photo}" width="550" height="595" alt="${esc(name(p)+' · '+views()[selected.view])}">
+        <div class="thumbs" aria-label="${t('Vistas de la pieza','Product views')}">${views().map((view,i)=>`<button class="thumb" type="button" data-view="${i}" aria-pressed="${selected.view===i}"><img src="${photos?.[i] || blank}" alt="" width="165" height="165"><span>${view}</span></button>`).join('')}</div>
+        <p class="meta-note" id="gallery-message"></p></div>
+      <div class="product-info">${badge(p)}<h1>${esc(name(p))}</h1><p class="car">${esc(p.car)}</p><p class="price">${money(p.price)}${currency==='USD'?' <small>· '+t('aprox.','approx.')+'</small>':''}</p>
+        <p class="description">${esc(t(p.descEs,p.descEn))}</p>
+        <fieldset class="choice"><legend>${t('Color','Color')}</legend><div class="swatches">${p.colors.map((c,i)=>`<button type="button" class="swatch" data-color="${i}" aria-pressed="${selected.color===i}"><span class="dot" style="--swatch:${c.hex}"></span>${esc(c[lang])}</button>`).join('')}</div></fieldset>
+        <fieldset class="choice"><legend>${t('Talla','Size')}</legend><div class="sizes">${(p.sized?sizes:['one']).map(s=>`<button type="button" class="size" data-size="${s}" aria-pressed="${selected.size===s}">${sizeText(s)}</button>`).join('')}</div>
+        ${p.sized?`<a class="text-link" href="#tallas">${t('Guía de tallas','Size guide')}</a>`:''}</fieldset>
+        <button class="button" id="add-product" type="button"${p.state==='soldout'?' disabled':''}>${p.state==='soldout'?label(p.state):p.state==='preorder'?t('Añadir preventa a la bolsa','Add preorder to bag'):t('Añadir a la bolsa','Add to bag')}</button>
+        <p class="error" id="product-error" role="alert"></p>
+        ${p.state==='preorder'?`<p class="meta-note">${t('Preventa de muestra. Plazo de producción por confirmar.','Sample preorder. Production lead time to be confirmed.')}</p>`:''}
+        <p class="meta-note">${t('Imágenes conceptuales del muestrario. Los pedidos en esta tienda son simulados.','Concept imagery for the showroom. Orders in this shop are simulated.')}</p>
+      </div></div></div>`;
+  }
+  const galleryLoads = new Map();
+  function fetchGallery(p) {
+    if (window.valtorinoGallery[p.id]) return Promise.resolve();
+    if (!galleryLoads.has(p.id)) {
+      galleryLoads.set(p.id,new Promise((resolve,reject) => {
+        const script = doc.createElement('script');
+        script.src = './assets/gallery/'+p.id+'.js';
+        script.onload = resolve;
+        script.onerror = () => { galleryLoads.delete(p.id); script.remove(); reject(new Error('Gallery')); };
+        doc.head.append(script);
+      }));
+    }
+    return galleryLoads.get(p.id);
+  }
+  function applyGallery(p) {
+    if (selected.id !== p.id || current() !== 'producto/'+p.id) return;
+    const row = window.valtorinoGallery[p.id]?.[selected.color];
+    if (!row || !$('product-photo')) return;
+    $('product-photo').src = row[selected.view];
+    $('product-photo').alt = name(p)+' · '+p.colors[selected.color][lang]+' · '+views()[selected.view];
+    content.querySelectorAll('[data-view]').forEach((button,i) => {
+      button.querySelector('img').src = row[i];
+      button.setAttribute('aria-pressed',String(i===selected.view));
+    });
+    if ($('gallery-message')) $('gallery-message').textContent = '';
+  }
+  function syncCovers() {
+    doc.querySelectorAll('img[data-cover]').forEach(img => {
+      if (img.getAttribute('src') === blank && window.valtorinoCovers[img.dataset.cover]) img.src = window.valtorinoCovers[img.dataset.cover];
+    });
+  }
+  function editorial(route) {
+    const stories = {
+      historia:{title:t('Nuestra historia.','Our story.'),tag:t('Sobre Valtorino','About Valtorino'),image:'route',heading:t('Vestirse para el trayecto.','Dress for the drive.'),
+        copy:t('Valtorino reúne ropa casual y cultura automovilística en Costa Rica. Puerto de Montaña nace de una idea sencilla: una prenda que tenga sentido desde la primera curva del día hasta la última mesa de la noche.','Valtorino brings casual clothing and car culture together in Costa Rica. Puerto de Montaña starts from one simple idea: a piece that belongs on the first bend of the day and at the last table of the night.'),
+        sub:t('Tomamos detalles de clásicos europeos y los llevamos a bolsillos, costuras y solapas. La firma Valtorino vive en el interior para quien se toma el tiempo de mirar.','We take details from European classics and translate them into pockets, seams and flaps. The Valtorino signature lives on the inside for anyone who takes a closer look.')},
+      ruta:{title:t('La ruta.','The route.'),tag:'Puerto de Montaña',image:'route',heading:t('Neblina, café y la vuelta.','Mist, coffee and the drive back.'),
+        copy:t('Una salida imaginada entre curvas de montaña, un alto por café y la vuelta a la ciudad. Esa secuencia define la colección: capas con caída natural y tonos de piedra, bosque y carbón.','An imagined drive through mountain bends, a coffee stop and a return to the city. That sequence shapes the collection: easy layers in stone, forest and charcoal.'),
+        sub:t('El 300 SL aparece en la solapa de Ala Baja. El E-Type deja su línea en una costura. En cada ficha podés abrir la tercera vista y descubrir el detalle.','The 300 SL appears in the Ala Baja flap. The E-Type leaves its line in a seam. Open the third view on each product to uncover the detail.')},
+      club:{title:'Drivers Club.',tag:t('La comunidad de Valtorino','The Valtorino community'),image:'club',heading:t('Una buena razón para manejar.','A good reason to drive.'),
+        copy:t('Pensamos el Drivers Club para quienes disfrutan los clásicos y la conversación que nace alrededor de ellos. El plan: salidas cortas, café, encuentros y espacio para compartir rutas.','The Drivers Club is for people who enjoy classics and the conversations around them. The plan is short drives, coffee, meetups and a place to share routes.'),
+        sub:t('Las fechas, puntos de encuentro y novedades se anuncian en la agenda. También podés seguir @valtorino_ en Instagram.','Dates, meeting points and news are shared in the calendar. You can also follow @valtorino_ on Instagram.')}
+    };
+    const s = stories[route];
+    return heading(s.tag,s.title)+`<section class="shell editorial"><img src="./assets/${s.image}.webp" width="1000" height="720" alt="${t('Editorial automovilística de Valtorino','Valtorino automotive editorial')}"><div class="editorial-copy"><h2>${s.heading}</h2><p>${s.copy}</p><p>${s.sub}</p><div class="button-row"><a class="button" href="#${route==='club'?'novedades':'tienda'}">${route==='club'?t('Ver la agenda','See the calendar'):t('Ver la colección','See the collection')}</a>${route==='club'?igLink:''}</div></div></section>`;
+  }
+  function policyPage(route) {
+    if (route==='tallas') return heading(t('Información','Information'),t('Guía de tallas.','Size guide.'),t('S a XL en prendas. Las gorras y varios accesorios usan talla única.','S to XL for clothing. Caps and several accessories come in one size.'))+
+      `<div class="shell policy"><h2>${t('Medidas orientativas','Indicative measurements')}</h2>
+      <p>${t('Medidas de referencia del contorno del cuerpo, en centímetros. Las medidas finales de las piezas quedan por verificar con muestras.','Body measurement references in centimeters. Final garment measurements are to be verified against samples.')}</p>
+      <table><thead><tr><th scope="col">${t('Talla','Size')}</th><th scope="col">${t('Pecho','Chest')}</th><th scope="col">${t('Cintura','Waist')}</th></tr></thead><tbody>
+      ${[['S','88–94','74–80'],['M','95–101','81–87'],['L','102–108','88–94'],['XL','109–116','95–102']].map(row=>`<tr><th scope="row">${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`).join('')}
+      </tbody></table><p>${t('Medí el contorno con la cinta horizontal y sin apretarla. Si estás entre dos tallas y preferís un calce más suelto, considerá la mayor.','Measure with the tape level and relaxed. Between sizes? Consider the larger size for a looser fit.')}</p></div>`;
+    if (route==='cuidados') return heading(t('Información','Information'),t('Cuidados.','Care.'))+
+      `<div class="shell policy"><h2>${t('Ropa y bordados','Clothing and embroidery')}</h2><p>${t('Lavá del revés con agua fría y colores similares. Secá a la sombra y evitá planchar directamente sobre el bordado. Seguí la etiqueta final de cada pieza.','Wash inside out with cold water and similar colors. Dry in the shade and avoid ironing on embroidery. Follow the final care label for each piece.')}</p><h2>${t('Chaquetas, gorras y accesorios','Jackets, caps and accessories')}</h2><p>${t('Limpiá las manchas con un paño suave. Mantené el cuero y la gamuza lejos del exceso de humedad y empleá productos compatibles con el acabado.','Spot clean with a soft cloth. Keep leather and suede away from excess moisture and use products suited to the finish.')}</p><h2>${t('Piezas metálicas y textiles para casa','Metal goods and home textiles')}</h2><p>${t('Usá un paño seco para metal grabado. En textiles tejidos, evitá el roce fuerte sobre las zonas de detalle.','Use a dry cloth on engraved metal. Avoid heavy rubbing over detailed areas on woven textiles.')}</p></div>`;
+    if (route==='contacto') return heading(t('Valtorino · Costa Rica','Valtorino · Costa Rica'),t('Contacto.','Contact.'),t('Para preguntas sobre la colección, pedidos o el Drivers Club, escribinos por Instagram.','For questions about the collection, orders or the Drivers Club, message us on Instagram.'))+
+      `<div class="shell policy"><h2>Instagram</h2><p>${igLink}</p><a class="button" href="${instagram}" target="_blank" rel="noopener noreferrer">${t('Abrir Instagram','Open Instagram')}</a></div>`;
+    return heading(t('Información','Information'),t('Envíos y cambios.','Shipping & returns.'),t('Condiciones propuestas para el lanzamiento. En el muestrario podés probar el recorrido de un pedido.','Proposed launch terms. The showroom lets you test the order flow.'))+
+      `<div class="shell policy">
+      <h2>${t('Entregas y retiro','Shipping and pickup')}</h2>
+      <p>${t('Envío a todo Costa Rica por una tarifa de muestra de','Shipping across Costa Rica at a sample rate of')} ${money(shippingCRC)}. ${t('El retiro coordinado es gratuito desde','Coordinated pickup is free from')} ${money(pickupMinimum)} ${t('en productos. El punto y horario se coordinan por mensaje.','in products. Pickup location and time will be coordinated by message.')}</p>
+      <p>${t('Plazo orientativo para piezas disponibles: de 2 a 5 días hábiles tras el despacho. En preventa, la fecha se informará antes de confirmar un pedido real. En pedidos mixtos el plazo se coordina según la pieza de preventa.','Indicative time for available items: 2–5 business days after dispatch. Preorder dates will be provided before a real order is confirmed. Mixed order timing is coordinated around the preorder item.')}</p>
+      <h2>${t('Cambios voluntarios','Voluntary exchanges')}</h2>
+      <p>${t('Solicitá un cambio de talla o color dentro de 15 días naturales desde la entrega. Enviá el número de pedido, la variante y el cambio solicitado. Conservá la prenda sin uso, con etiquetas y comprobante. Los cambios dependen de disponibilidad. Si procede un cambio voluntario, se acuerda el costo de transporte antes de recibir la pieza.','Request a size or color exchange within 15 calendar days of delivery. Include the order number, item variant and requested exchange. Keep the item unworn, with tags and proof of purchase. Exchanges depend on availability. Transport costs for an eligible voluntary exchange are agreed in advance.')}</p>
+      <h2>${t('Retracto y reintegros','Withdrawal and refunds')}</h2>
+      <p>${t('Cuando corresponda el derecho de retracto, se puede ejercer dentro de ocho días hábiles desde el perfeccionamiento de la venta, por el medio de la contratación. Si ya recibiste el producto, conservá su estado y el comprobante. Se restituye el importe por el medio de pago en el plazo legal aplicable.','Where the right of withdrawal applies, it may be exercised within eight business days from conclusion of the sale through the purchase channel. If you already received the product, keep it in its original condition and retain proof of purchase. Refunds are issued through the payment method within the applicable legal period.')}</p>
+      <h2>${t('Garantía y errores de entrega','Warranty and delivery issues')}</h2>
+      <p>${t('Si recibís una pieza defectuosa o distinta a la que pediste, escribinos con tu comprobante y fotos del problema. Valtorino coordinará la revisión y, cuando corresponda, la corrección, el cambio o el reintegro sin costo de transporte por el error. Se respetan la garantía legal y tus derechos como consumidor.','If the item arrives defective or differs from your order, contact us with your receipt and photos of the issue. Valtorino will arrange review and, where appropriate, correction, replacement or refund without charging transport for the error. Statutory warranty and consumer rights apply.')}</p>
+      <h2>${t('Cómo solicitar ayuda','How to ask for help')}</h2>
+      <p>${t('Escribinos a','Message')} ${igLink} ${t('con el número de pedido. Te indicaremos dónde entregar o enviar la pieza y los pasos aplicables.','with your order number. We will explain where to deliver or send the item and the applicable next steps.')}</p>
+      <p><a href="https://www.meic.go.cr/wp-content/uploads/2025/06/CharlaComercio-electronico-2025.pdf" target="_blank" rel="noopener noreferrer">${t('Guía de comercio electrónico del MEIC','MEIC e-commerce guidance')}</a></p></div>`;
+  }
+  function orderTotal(method, subtotal) { return subtotal+(method==='ship'?shippingCRC:0); }
+  function displaySummary(method) {
+    const subtotal = total();
+    return `<div class="order-summary"><div><span>${t('Subtotal','Subtotal')}</span><span>${money(subtotal)}</span></div>
+      <div><span>${method==='ship'?t('Envío','Shipping'):t('Retiro','Pickup')}</span><span>${method==='ship'?money(shippingCRC):t('Gratis','Free')}</span></div>
+      <div><span>${t('Total de muestra','Demo total')}</span><span>${money(orderTotal(method, subtotal))}</span></div></div>`;
+  }
+  function checkoutPage() {
+    if (receipt) {
+      return heading(t('Pedido simulado','Simulated order'),t('Pedido registrado.','Order recorded.'),t('La simulación se completó en este dispositivo.','The simulation completed on this device.'))+
+        `<div class="shell policy"><h2>${t('Referencia','Reference')} ${esc(receipt.id)}</h2><p>${t('Método de entrega','Delivery method')}: ${receipt.method==='pickup'?t('Retiro coordinado','Coordinated pickup'):t('Envío a Costa Rica','Shipping within Costa Rica')}.</p><p>${t('Total de muestra','Demo total')}: <strong>${money(receipt.total)}</strong>.</p><p class="demo-note">${t('Esta referencia sirve para probar la tienda. No se cobró dinero ni se enviaron datos.','This reference is for testing the shop. No payment was taken and no data was sent.')}</p><div class="button-row"><a class="button" href="#tienda">${t('Volver a la tienda','Back to the shop')}</a></div></div>`;
+    }
+    if (!cart.length) return heading(t('Bolsa','Bag'),t('Tu bolsa está vacía.','Your bag is empty.'))+
+      `<div class="shell policy"><a class="button" href="#tienda">${t('Ver la colección','Browse the collection')}</a></div>`;
+    if (total()<pickupMinimum) checkout.method='ship';
+    const delivery = checkout.method==='ship';
+    const provinces = [['San José','San José'],['Alajuela','Alajuela'],['Cartago','Cartago'],['Heredia','Heredia'],['Guanacaste','Guanacaste'],['Puntarenas','Puntarenas'],['Limón','Limón']];
+    return heading(t('Modo de demostración','Demo mode'),t('Tu pedido.','Your order.'),t('Revisá los artículos, elegí la entrega y probá la confirmación.','Review the items, select delivery and test the confirmation.'))+
+      `<div class="shell checkout"><form id="checkout-form">
+        <p class="demo-note">${t('Usá datos de prueba. El pedido se simula en este navegador y no se cobra.','Use test details. The order is simulated in this browser and no payment is taken.')}</p>
+        <label class="field">${t('Nombre de prueba','Test name')}<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(checkout.name)}"></label>
+        <label class="field">${t('Correo de prueba (opcional)','Test email (optional)')}<input name="email" type="email" maxlength="120" autocomplete="off" value="${esc(checkout.email)}" placeholder="prueba@example.com"></label>
+        <fieldset class="choice"><legend>${t('Entrega','Delivery')}</legend><div class="delivery-options">
+          <label><input type="radio" name="method" value="ship"${delivery?' checked':''}><span>${t('Envío a todo Costa Rica','Shipping across Costa Rica')} · ${money(shippingCRC)}</span></label>
+          <label><input type="radio" name="method" value="pickup"${!delivery?' checked':''}${total()<pickupMinimum?' disabled':''}><span>${t('Retiro coordinado en persona','Coordinated in-person pickup')} · ${t('Desde','From')} ${money(pickupMinimum)}</span></label>
+        </div></fieldset>
+        ${delivery?`<label class="field">${t('Provincia','Province')}<select name="province" required>${option('',t('Elegí una provincia','Choose a province'),checkout.province)}${provinces.map(([value,label])=>option(value,label,checkout.province)).join('')}</select></label>
+        <label class="field">${t('Dirección de prueba','Test address')}<input name="address" type="text" required maxlength="160" autocomplete="off" value="${esc(checkout.address)}"></label>`:`<p class="meta-note">${t('El punto de retiro se coordinaría después de confirmar un pedido real.','The pickup point would be coordinated after confirming a real order.')}</p>`}
+        <label><input name="agreed" type="checkbox" required${checkout.agreed?' checked':''}> ${t('Revisé las','I reviewed the')} <a class="text-link" href="#envios">${t('condiciones de envío y cambios','shipping and return terms')}</a>.</label>
+        <button class="button" type="submit">${t('Confirmar pedido simulado','Confirm simulated order')}</button>
+      </form><aside class="order-box"><h2>${t('Resumen','Summary')}</h2>
+        ${cart.map(x=>`<p>${x.qty} × ${esc(name(get(x.id)))} · ${esc(get(x.id).colors[x.color][lang])} · ${sizeText(x.size)}</p>`).join('')}
+        ${cart.some(x=>get(x.id).state==='preorder')?`<p class="meta-note">${t('Incluye preventa. Plazo de producción por confirmar.','Includes a preorder item. Production lead time to be confirmed.')}</p>`:''}
+        ${displaySummary(checkout.method)}${currency==='USD'?`<p class="meta-note">${t('Conversión de muestra','Demo conversion')}: ₡${demoRate} / USD.</p>`:''}
+      </aside></div>`;
+  }
+  function drawBag() {
+    bag.innerHTML = `<div class="bag-inner"><div class="bag-head"><h2 id="bag-title">${t('Tu bolsa','Your bag')}</h2><button class="icon-button" id="bag-close" type="button" aria-label="${t('Cerrar bolsa','Close bag')}">×</button></div>
+      <div class="cart-items">${cart.length ? cart.map((line,i) => {
+      const p=get(line.id);
+      return `<div class="cart-item"><img data-cover="${p.id}" src="${window.valtorinoGallery[p.id]?.[line.color]?.[0] || window.valtorinoCovers[p.id] || blank}" alt="" width="63" height="63"><div><a href="#producto/${p.id}" data-bag-link><h3>${esc(name(p))}</h3></a>
+      <p>${esc(p.colors[line.color][lang])} · ${sizeText(line.size)}${p.state==='preorder'?' · '+label(p.state):''}</p><div class="row-tools">
+      <button class="icon-button" data-cart="${i}" data-change="-1" aria-label="${t('Quitar una unidad','Remove one unit')}">−</button><span>${line.qty}</span>
+      <button class="icon-button" data-cart="${i}" data-change="1" aria-label="${t('Agregar una unidad','Add one unit')}"${line.qty>=9?' disabled':''}>+</button><button class="remove" data-cart="${i}" data-change="remove">${t('Quitar','Remove')}</button></div></div><strong>${money(p.price*line.qty)}</strong></div>`;
+    }).join(''):`<p>${t('Todavía no hay productos en tu bolsa.','There are no items in your bag yet.')}</p>`}</div>
+      <div class="bag-footer">${cart.length?`<p><strong>${t('Subtotal','Subtotal')} · ${money(total())}</strong></p><a href="#pedido" data-bag-link class="button">${t('Continuar al pedido','Continue to order')}</a>`:`<a href="#tienda" data-bag-link class="button">${t('Explorar tienda','Explore shop')}</a>`}</div></div>`;
+  }
+  function refreshCart() {
+    persist();
+    $('bag-count').textContent = '('+count()+')';
+    if (current()==='pedido' && !receipt) render(false);
+    else drawBag();
+  }
+  function addProduct(p) {
+    if (p.state==='soldout') return;
+    if (!selected.size) {
+      $('product-error').textContent=t('Elegí una talla para continuar.','Choose a size to continue.');
+      content.querySelector('[data-size]')?.focus();
+      return;
+    }
+    const existing=cart.find(x=>x.id===p.id && x.color===selected.color && x.size===selected.size);
+    if (existing?.qty>=9) {
+      $('product-error').textContent=t('Máximo de 9 unidades por variante en la demo.','Maximum 9 units per variant in this demo.');
+      return;
+    }
+    if (existing) existing.qty+=1;
+    else cart.push({id:p.id,color:selected.color,size:selected.size,qty:1});
+    receipt=null;
+    $('product-error').textContent='';
+    refreshCart();
+    bag.showModal();
+  }
+  const current = () => location.hash.slice(1) || 'inicio';
+  function render(scroll = true) {
+    const route = current();
+    if (route==='content') return;
+    const p = route.startsWith('producto/') ? get(route.split('/')[1]) : null;
+    doc.documentElement.lang=t('es-CR','en');
+    doc.title=(p?name(p)+' | Valtorino':'Valtorino | Puerto de Montaña');
+    doc.querySelector('.skip-link').textContent=t('Ir al contenido','Skip to content');
+    header(route);
+    if (p) {
+      content.innerHTML=productPage(p);
+      fetchGallery(p).then(()=>applyGallery(p)).catch(()=>{
+        if (current()==='producto/'+p.id && $('gallery-message')) $('gallery-message').textContent=t('No se pudo cargar esta galería. Recargá la página para reintentar.','The gallery failed to load. Reload the page to retry.');
+      });
+    } else if (route==='inicio') content.innerHTML=home();
+    else if (route==='tienda') {content.innerHTML=catalogPage();catalogResults();}
+    else if (route==='novedades') content.innerHTML=heading(t('Valtorino','Valtorino'),t('Novedades.','News.'),t('Agenda del club y próximas piezas.','Club calendar and upcoming pieces.'))+`<div class="shell catalog-main">${news()}</div>`;
+    else if (['historia','ruta','club'].includes(route)) content.innerHTML=editorial(route);
+    else if (['tallas','cuidados','envios','contacto'].includes(route)) content.innerHTML=policyPage(route);
+    else if (route==='pedido') content.innerHTML=checkoutPage();
+    else content.innerHTML=heading('Valtorino',t('Página no disponible.','Page unavailable.'))+`<div class="shell policy"><a class="button" href="#tienda">${t('Regresar a la tienda','Back to shop')}</a></div>`;
+    footer();
+    drawBag();
+    syncCovers();
+    if (scroll) { window.scrollTo(0,0); content.focus({preventScroll:true}); }
+  }
+  doc.addEventListener('click',event=>{
+    const element=event.target.closest('button,a');
+    if (!element) return;
+    if (element.matches('.skip-link')) { event.preventDefault(); content.focus(); return; }
+    if (element.id==='menu-toggle') {
+      const open=$('mainnav').classList.toggle('open');
+      element.setAttribute('aria-expanded',String(open));
+    }
+    if (element.id==='bag-open') { drawBag(); bag.showModal(); }
+    if (element.id==='bag-close') bag.close();
+    if (element.matches('[data-bag-link]')) bag.close();
+    if (element.id==='clear-filters') { filters={q:'',category:'',state:'',sort:'featured'}; render(false); $('catalog-search').focus(); }
+    const p=get(selected.id);
+    if (p && current()==='producto/'+p.id) {
+      if (element.hasAttribute('data-view')) { selected.view=Number(element.dataset.view);applyGallery(p); }
+      if (element.hasAttribute('data-color')) {
+        selected.color=Number(element.dataset.color);selected.view=0;
+        content.querySelectorAll('[data-color]').forEach(button=>button.setAttribute('aria-pressed',String(button===element)));
+        applyGallery(p);
+      }
+      if (element.hasAttribute('data-size')) {
+        selected.size=element.dataset.size;
+        content.querySelectorAll('[data-size]').forEach(button=>button.setAttribute('aria-pressed',String(button===element)));
+        $('product-error').textContent='';
+      }
+      if (element.id==='add-product') addProduct(p);
+    }
+    if (element.hasAttribute('data-cart')) {
+      const i=Number(element.dataset.cart);
+      const line=cart[i];
+      if (!line) return;
+      if (element.dataset.change==='remove') cart.splice(i,1);
+      else {
+        line.qty=Math.min(9,line.qty+Number(element.dataset.change));
+        if (line.qty<=0) cart.splice(i,1);
+      }
+      const change=element.dataset.change;
+      refreshCart();
+      const same=bag.querySelector(`[data-cart="${i}"][data-change="${change}"]:not(:disabled)`);
+      (same || $('bag-close')).focus();
+    }
+  });
+  doc.addEventListener('input',event=>{
+    const target=event.target;
+    if (target.id==='catalog-search') {filters.q=target.value;catalogResults();}
+    if (target.form?.id==='checkout-form' && ['name','email','address'].includes(target.name)) checkout[target.name]=target.value;
+  });
+  doc.addEventListener('change',event=>{
+    const target=event.target;
+    if (target.id==='language' || target.id==='currency') {
+      if (target.id==='language') lang=target.value;
+      else currency=target.value;
+      persist();
+      render(false);
+      $(target.id).focus();
+    }
+    if (target.id.startsWith('filter-')) {filters[target.id.slice(7)]=target.value;catalogResults();}
+    if (target.form?.id==='checkout-form') {
+      if (target.name==='agreed') checkout.agreed=target.checked;
+      if (target.name==='province') checkout.province=target.value;
+      if (target.name==='method') {
+        checkout.method=target.value;
+        render(false);
+        doc.querySelector('[name="method"]:checked')?.focus();
+      }
+    }
+  });
+  doc.addEventListener('submit',event=>{
+    if (event.target.id!=='checkout-form') return;
+    event.preventDefault();
+    if (!cart.length || !event.target.reportValidity()) return;
+    const method=checkout.method==='pickup' && total()>=pickupMinimum?'pickup':'ship';
+    receipt={id:'VAL-DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase(),method,total:orderTotal(method,total())};
+    cart=[];
+    checkout={name:'',email:'',method:'ship',province:'',address:'',agreed:false};
+    persist();
+    render();
+    showToast(t('Simulación completada','Simulation complete'));
+  });
+  bag.addEventListener('click',event=>{if (event.target===bag) bag.close();});
+  window.addEventListener('hashchange',()=>{
+    if (bag.open) bag.close();
+    if (current()!=='pedido') receipt=null;
+    render();
+  });
+  render(false);
+  for (let part=1;part<=5;part+=1) {
+    const script=doc.createElement('script');
+    script.src='./assets/covers-'+part+'.js';
+    script.onload=syncCovers;
+    doc.head.append(script);
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>doc.querySelector('.loader').classList.add('done')));
+})();
