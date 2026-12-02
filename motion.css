@@ -23,7 +23,7 @@
   .is-arriving .product-info{animation:product-in .46s var(--ease-cut) both}
 
   [data-reveal]{--shift-y:15px;--shift-x:0px;--zoom:1;--fade:.04;--mask:0%;transition:opacity .55s var(--ease-cut),transform .67s var(--ease-cut),clip-path .67s var(--ease-cut);transition-delay:var(--reveal-delay,0ms)}
-  [data-reveal="strip"]{--shift-y:7px}
+  [data-reveal="caption"]{--shift-y:7px}
   [data-reveal="heading"]{--shift-y:21px}
   [data-reveal="filters"]{--shift-y:-8px}
   [data-reveal="result"]{--shift-y:4px}
@@ -49,7 +49,7 @@
   .swatch[aria-pressed="true"] .dot{transform:scale(1.19)}
   .thumb{transition:border-color .2s ease,background-color .2s ease,transform .23s var(--ease-cut)}
   .thumb:hover{transform:translateX(2px)}
-  .thumb[aria-pressed="true"]{background-color:#e7decc}
+  .thumb[aria-pressed="true"]{background-color:var(--cream)}
   .card-link .status{transition:transform .28s var(--ease-cut)}
   .card-link:is(:hover,:focus-visible) .status{transform:translateY(-2px)}
   .bag[open]{animation:bag-in .31s var(--ease-cut) both}

@@ -14,6 +14,16 @@ python3 -m http.server 8000
 
 Abrí http://localhost:8000. Las galerías se cargan por producto cuando se abre su ficha.
 
+## Identidad de Puerto de Montaña
+
+La referencia de diseño es la galería de marca de 56 imágenes. `styles.css` reúne la paleta y las reglas de composición. La base usa papel `#F3EFE6`, hueso `#E6DDCC`, verde bosque `#222E27`, negro lavado `#292B2A` y acento `#95483B`. Los títulos usan Georgia, la interfaz usa la tipografía del sistema y la firma se sirve como SVG.
+
+La paleta de colección complementa esa base con avena `#C9AE8C`, tabaco `#76543E`, gris niebla `#CDCFCA` y azul tinta `#283543` para las piezas y el material editorial.
+
+- Las láminas 33–36 y 39–41 guían Inicio, Tienda, Producto, Pedido, Drivers Club, Novedades y Ayuda.
+- `assets/collection/` contiene las 15 fotografías conceptuales extraídas de la galería en WebP. Se usan en las páginas editoriales y de ayuda. La portada usa el video de gorras y las fichas del catálogo retienen sus fotografías por variante.
+- El lookbook se abre en `#lookbook` y sus ediciones para descargar están en `assets/docs/`. `#ayuda` reúne tallas, cuidados, envíos, cambios y contacto. Al cambiar medidas orientativas en la web, actualizá también las dos ediciones del PDF.
+
 ## Configuración de la tienda
 
 - `catalog.js` contiene títulos y descripciones en español e inglés, variantes de color, disponibilidad y precios base en colones.

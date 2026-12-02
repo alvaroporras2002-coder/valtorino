@@ -126,50 +126,50 @@
   function footer() {
     $('footer').innerHTML = `<div class="shell footer-inner">
       <div class="footer-brand"><a href="#inicio"><img src="./assets/Firma-hueso.svg" alt="Valtorino" width="155" height="43"></a><p>The Art of Dressing as you Drive</p><p>Costa Rica</p></div>
-      <div><h2>${t('Colección','Collection')}</h2><a href="#tienda">${t('Tienda','Shop')}</a><a href="#historia">${t('Nuestra historia','Our story')}</a><a href="#ruta">${t('La ruta','The route')}</a><a href="#club">Drivers Club</a><a href="#garaje">${t('Mi Garaje','My Garage')}</a><a href="#novedades">${t('Novedades','News')}</a></div>
-      <div><h2>${t('Información','Information')}</h2><a href="#tallas">${t('Guía de tallas','Size guide')}</a><a href="#cuidados">${t('Cuidados','Care')}</a><a href="#envios">${t('Envíos y cambios','Shipping & returns')}</a><a href="#contacto">${t('Contacto','Contact')}</a></div>
+      <div><h2>${t('Colección','Collection')}</h2><a href="#tienda">${t('Tienda','Shop')}</a><a href="#lookbook">Lookbook</a><a href="#historia">${t('Nuestra historia','Our story')}</a><a href="#ruta">${t('La ruta','The route')}</a><a href="#club">Drivers Club</a><a href="#garaje">${t('Mi Garaje','My Garage')}</a><a href="#novedades">${t('Novedades','News')}</a></div>
+      <div><h2>${t('Información','Information')}</h2><a href="#ayuda">${t('Ayuda para comprar','Shopping help')}</a><a href="#tallas">${t('Guía de tallas','Size guide')}</a><a href="#cuidados">${t('Cuidados','Care')}</a><a href="#envios">${t('Envíos y cambios','Shipping & returns')}</a><a href="#contacto">${t('Contacto','Contact')}</a></div>
       <div><h2>Instagram</h2>${igLink}</div>
     </div><div class="shell footer-note"><span>© ${new Date().getFullYear()} Valtorino</span><span>${t('Muestrario · Pedidos de demostración','Showroom · Demo orders')}${currency==='USD' ? ' · '+t('USD aproximados','Approximate USD') : ''}</span></div>`;
   }
   function card(p) {
     return `<article class="card"><a class="card-link" href="#producto/${p.id}">
       <div class="card-image"><img data-cover="${p.id}" src="${window.valtorinoCovers[p.id] || blank}" alt="${esc(name(p))}" width="400" height="460" loading="lazy">${badge(p)}</div>
-      <div class="card-meta"><h3>${esc(name(p))}</h3><strong>${money(p.price)}</strong></div>
-      <p class="card-car">${esc(p.car)}</p></a></article>`;
+      <div class="card-meta"><h3>${esc(name(p))}</h3><p class="card-car">${esc(p.car)}</p><strong>${money(p.price)}</strong></div></a></article>`;
   }
-  const featured = ['01','16','18','22','27','32'].map(get);
+  const selection = ['01','15','22','24'];
+  const catalogOrder = [...new Set([...selection,...products.filter(p=>p.featured).map(p=>p.id),...products.map(p=>p.id)])];
   function news() {
     const drive = nextDrive();
     return `<div class="news">
-      <img src="./assets/upcoming.webp" width="800" height="650" loading="lazy" alt="${t('Prendas y tejidos en tonos de la colección','Garments and fabrics in collection tones')}">
+      ${editorialPhoto({file:'editorial/return',alt:t('Un clásico junto a una entrada iluminada al caer la tarde.','A classic car outside a warmly lit entrance at dusk.')})}
       <div class="news-list">
-        ${drive?`<article class="news-entry"><p class="eyebrow">${driveDate(drive)} · ${driveStatus(drive)}</p><h3>${t(...drive.title)}</h3><p>${t(...drive.intro)}</p><a class="text-link" href="#club">${t('Ver encuentro','See the drive')}</a></article>`:''}
-        <article class="news-entry"><p class="eyebrow">${formatDate(2027,2,7)} · ${t('Vista previa','Preview')}</p><h3>${t('Sobrecamisa Paso Alto','High Pass overshirt')}</h3><p>${t('Sarga color piedra, bolsillos amplios y un detalle de ruta por descubrir. Una pieza futura fuera de venta.','Stone twill, roomy pockets and a route detail to discover. A future piece outside the active shop.')}</p></article>
+        ${drive?`<article class="news-entry"><h3>${t(...drive.title)}</h3><p>${t(...drive.intro)} ${esc(t(...drive.logistics))}</p><p class="news-date">${driveDate(drive)}</p><span class="status ${drive.confirmed?'stock':'preorder'}">${driveStatus(drive)}</span> <a class="text-link" href="#club">${t('Ver encuentro','See the drive')}</a></article>`:''}
+        <article class="news-entry"><p class="eyebrow">${t('Vista previa','Preview')}</p><h3>${t('Sobrecamisa Paso Alto','High Pass overshirt')}</h3><p>${t('Sarga color piedra y bolsillos amplios. Un adelanto de una pieza futura.','Stone twill and roomy pockets. A preview of a future piece.')}</p><span class="news-date">${formatDate(2027,2,7)}</span></article>
         <p>${t('Seguí los anuncios en','Follow announcements on')} ${igLink}.</p>
       </div></div>`;
   }
   function home() {
     return `<section class="hero">
-      <div class="hero-copy"><p class="eyebrow">${t('Colección 001 · Costa Rica','Collection 001 · Costa Rica')}</p>
-        <h1>Puerto de <em>Montaña.</em></h1><p>${t('Ropa y objetos inspirados en los clásicos europeos. Para salir a carretera, parar por café y seguir el día.','Clothing and objects inspired by European classics. For the road, a coffee stop and wherever the day leads.')}</p>
-        <div class="hero-actions"><a href="#tienda" class="button light">${t('Comprar colección','Shop collection')}</a><a class="text-link" href="#club">${t('Conocé el Drivers Club','Meet the Drivers Club')}</a></div>
+      <div class="hero-copy"><p class="eyebrow">Collection 001 · Costa Rica</p>
+        <h1>Puerto de <em>Montaña.</em></h1><p>${t('Ropa y cultura automovilística.','Clothing and automotive culture.')}</p>
+        <div class="hero-actions"><a href="#tienda" class="button light">${t('Ver colección','Shop collection')}</a><a class="text-link" href="#club">Drivers Club</a></div>
       </div>
       <div class="hero-picture">
         <video id="hero-video" src="./assets/puerto-de-montana-hero.mp4" poster="./assets/puerto-de-montana-poster.webp" width="1280" height="720"
           muted loop playsinline preload="metadata" aria-label="${t('Video de la colección de gorras de Valtorino','Valtorino cap collection video')}"></video>
         <button id="hero-video-toggle" class="hero-video-toggle" type="button" aria-controls="hero-video"
           data-play="${t('Reproducir','Play')}" data-pause="${t('Pausar','Pause')}" hidden>${t('Reproducir','Play')}</button>
-        <a class="hero-caption" href="#tienda/gorras">${t('Ver gorras de la colección','Shop the collection’s caps')}</a>
+        <a class="hero-caption" href="#tienda/gorras">${t('Ver gorras','Shop caps')}</a>
       </div>
     </section>
-    <div class="strip"><div class="shell"><span>${t('Envíos a todo Costa Rica','Shipping across Costa Rica')}</span><span>${t('Retiro en persona desde','Pickup from')} ${money(pickupMinimum)}</span><span>${t('Muestrario · Pedidos simulados','Showroom · Simulated orders')}</span></div></div>
-    <section class="shell section"><div class="section-head"><div><p class="eyebrow">${t('Puerto de Montaña','Puerto de Montaña')}</p><h2>${t('La selección.','The selection.')}</h2></div><a class="text-link" href="#tienda">${t('Ver las 35 piezas','Browse all 35 pieces')}</a></div>
-      <div class="product-grid">${featured.map(card).join('')}</div>
+    <section class="shell section selection"><div class="section-head"><div><p class="eyebrow">Valtorino · Collection 001</p><h2>${t('La selección.','The selection.')}</h2></div><a class="text-link" href="#tienda">${t('Explorá las 35 piezas','Browse all 35 pieces')}</a></div>
+      <div class="product-grid">${selection.map(id=>card(get(id))).join('')}</div>
     </section>
-    <section class="story-split"><img src="./assets/route.webp" alt="${t('Auto clásico y prenda de la colección en carretera de montaña','Classic car and collection piece on a mountain road')}" loading="lazy"><div class="story-copy">
-      <p class="eyebrow">Valtorino Drivers Club</p><h2>${t('Nos vemos en la ruta.','See you on the road.')}</h2>
-      <p>${t('El mismo gusto por los clásicos, los detalles y las buenas paradas. Un club que empieza con una salida entre amigos.','A shared taste for classics, small details and good stops. A club that starts with a drive among friends.')}</p>
-      <a href="#club" class="button clear">${t('Explorar el club','Explore the club')}</a></div>
+    <section class="shell story-split">
+      ${editorialPhoto({file:'collection/ruta',width:1440,height:810,alt:t('Un gran turismo verde junto a un mirador en la montaña.','A forest-green grand tourer at a mountain viewpoint.')})}
+      <div class="story-copy"><p class="eyebrow">Puerto de Montaña</p><h2>${t('Vestirse para el trayecto.','Dress for the drive.')}</h2>
+      <p>${t('De la primera curva a la última parada. Conocé las piezas, los detalles y el paisaje detrás de la colección.','From the first bend to the last stop. Discover the pieces, the details and the landscape behind the collection.')}</p>
+      <div class="button-row"><a href="#lookbook" class="button light">${t('Ver lookbook','Explore the lookbook')}</a><a href="#ruta" class="text-link">${t('Leer La Ruta','Read The Route')}</a></div></div>
     </section>
     <section class="section upcoming"><div class="shell"><div class="section-head"><div><p class="eyebrow">${t('En preparación','In the works')}</p><h2>${t('Lo que viene.','What’s next.')}</h2></div><a class="text-link" href="#novedades">${t('Ver novedades','See what’s new')}</a></div>${news()}</div></section>`;
   }
@@ -183,19 +183,19 @@
       && (!filters.state || filters.state===p.state) && (!q || normalize(`${p.es} ${p.en} ${p.car}`).includes(q)));
     if (filters.sort === 'price-up') list.sort((a,b) => a.price-b.price);
     if (filters.sort === 'price-down') list.sort((a,b) => b.price-a.price);
-    if (filters.sort === 'featured') list.sort((a,b) => Number(b.featured)-Number(a.featured) || a.id.localeCompare(b.id));
+    if (filters.sort === 'featured') list.sort((a,b) => catalogOrder.indexOf(a.id)-catalogOrder.indexOf(b.id));
     return list;
   }
   function catalogPage() {
     return heading(t('Colección 001','Collection 001'),t('La tienda.','The shop.'),t('35 piezas de Puerto de Montaña. Elegí una para ver sus colores, tallas y el detalle que esconde.','35 pieces from Puerto de Montaña. Open a product to see its colors, sizes and hidden detail.'))+
       `<section class="shell catalog-main">
-        <div class="category-shortcuts" role="group" aria-label="${t('Categorías de la tienda','Shop categories')}">
-          ${['',...categoryShortcuts].map(c=>`<button type="button" data-category="${c}" aria-pressed="${filters.category===c}">${c ? category(c) : t('Todo','All')}</button>`).join('')}
-        </div>
         <div class="filters" id="shop-filters" data-open="false">
-          <div class="filter-search">
-            <label class="field">${t('Buscar','Search')}<input id="catalog-search" type="search" value="${esc(filters.q)}" placeholder="${t('Producto, modelo de auto…','Product, car model…')}"></label>
-            <button class="button clear filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">${t('Filtrar','Filter')}</button>
+          <label class="field filter-search">${t('Buscar','Search')}<input id="catalog-search" type="search" value="${esc(filters.q)}" placeholder="${t('Prenda o modelo de auto','Garment or car model')}"></label>
+          <div class="filter-bar">
+            <div class="category-shortcuts" role="group" aria-label="${t('Categorías de la tienda','Shop categories')}">
+              ${['',...categoryShortcuts,'caps'].map(c=>`<button type="button" data-category="${c}" aria-pressed="${filters.category===c}">${c ? category(c) : t('Todo','All')}</button>`).join('')}
+            </div>
+            <button class="button clear filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">${t('Filtrar y ordenar','Filter & sort')}</button>
           </div>
           <div class="filter-panel" id="filter-panel">
             <label class="field">${t('Categoría','Category')}<select id="filter-category">${option('',t('Todas','All'),filters.category)}${Object.keys(categories).map(c=>option(c,category(c),filters.category)).join('')}</select></label>
@@ -234,7 +234,7 @@
     const list = filterProducts();
     catalogFilterState();
     $('catalog-results').innerHTML = `<div class="result-bar"><span role="status">${list.length} ${list.length===1?t('producto','product'):t('productos','products')}</span><span>${currency}${currency==='USD' ? ' · '+t('aproximados','approx.') : ''}</span></div>
-      ${list.length ? `<div class="product-grid">${list.map(card).join('')}</div>` : `<p>${t('No encontramos piezas con esos filtros.','No pieces match those filters.')}</p><button class="button clear" id="clear-filters" type="button">${t('Limpiar filtros','Clear filters')}</button>`}`;
+      ${list.length ? `<div class="product-grid">${list.map(card).join('')}</div>` : `<div class="empty-state"><h2>${t('Sin resultados','No results')}</h2><p>${t('Quitá un filtro para ver más piezas.','Remove a filter to see more pieces.')}</p><button class="button clear" id="clear-filters" type="button">${t('Limpiar filtros','Clear filters')}</button></div>`}`;
     syncCovers();
     window.valtorinoMotion?.observe($('catalog-results'));
   }
@@ -243,6 +243,7 @@
     const photos = window.valtorinoGallery[p.id]?.[selected.color];
     const photo = photos?.[selected.view] || window.valtorinoCovers[p.id] || blank;
     const addLabel = p.state==='soldout' ? label(p.state) : purchaseLabel(p);
+    const displayName = p.id==='01' && lang==='es' ? 'Camiseta boxy <em>Ala Baja</em>' : esc(name(p));
     return `<div class="shell"><p class="breadcrumb"><a href="#tienda">${t('Tienda','Shop')}</a> / ${category(p.category)}</p><div class="product-layout">
       <div class="product-gallery">
         <div class="thumbs" role="group" aria-label="${t('Vistas de la pieza','Product views')}">${views().map((view,i)=>`<button class="thumb" type="button" data-view="${i}" aria-pressed="${selected.view===i}"><img src="${photos?.[i] || blank}" alt="" width="110" height="110"><span>${view}</span></button>`).join('')}</div>
@@ -250,14 +251,14 @@
           <button class="image-zoom" type="button" id="zoom-open" aria-haspopup="dialog">${t('Ampliar foto','Enlarge photo')}</button>
           <p class="meta-note" id="gallery-message" role="status"></p></div>
       </div>
-      <div class="product-info">${badge(p)}<h1>${esc(name(p))}</h1><p class="car">${esc(p.car)}</p><p class="price">${money(p.price)}${currency==='USD'?' <small>· '+t('aprox.','approx.')+'</small>':''}</p>
+      <div class="product-info">${badge(p)}<h1>${displayName}</h1><p class="car">${esc(p.car)}</p><p class="price">${money(p.price)}${currency==='USD'?' <small>· '+t('aprox.','approx.')+'</small>':''}</p>
         <details class="product-detail" id="product-detail"${selected.view===2?' open':''}>
           <summary>${t('Descubrí el detalle','Discover the detail')}</summary>
           <p class="description">${esc(t(p.descEs,p.descEn))}</p>
         </details>
-        <fieldset class="choice"><legend>${t('Color','Color')}</legend><div class="swatches">${p.colors.map((c,i)=>`<button type="button" class="swatch" data-color="${i}" aria-pressed="${selected.color===i}"><span class="dot" style="--swatch:${c.hex}"></span>${esc(c[lang])}</button>`).join('')}</div></fieldset>
-        <fieldset class="choice"><legend>${t('Talla','Size')}</legend><div class="sizes">${(p.sized?sizes:['one']).map(s=>`<button type="button" class="size" data-size="${s}" aria-pressed="${selected.size===s}">${sizeText(s)}</button>`).join('')}</div>
-        ${p.sized?`<button class="text-link inline-action" id="size-guide-open" type="button" aria-haspopup="dialog">${t('Guía de tallas','Size guide')}</button>`:''}</fieldset>
+        <fieldset class="choice"><legend>${t('Color','Color')} · <span id="product-color" aria-live="polite">${esc(p.colors[selected.color][lang])}</span></legend><div class="swatches">${p.colors.map((c,i)=>`<button type="button" class="swatch" data-color="${i}" aria-label="${esc(c[lang])}" title="${esc(c[lang])}" aria-pressed="${selected.color===i}"><span class="dot" style="--swatch:${c.hex}"></span></button>`).join('')}</div></fieldset>
+        <fieldset class="choice"><legend>${t('Talla','Size')}</legend><div class="size-actions"><div class="sizes">${(p.sized?sizes:['one']).map(s=>`<button type="button" class="size" data-size="${s}" aria-pressed="${selected.size===s}">${sizeText(s)}</button>`).join('')}</div>
+        ${p.sized?`<button class="inline-action" id="size-guide-open" type="button" aria-haspopup="dialog">${t('Guía de tallas','Size guide')}</button>`:''}</div></fieldset>
         <button class="button" id="add-product" type="button"${p.state==='soldout'?' disabled':''}>${addLabel}</button>
         <p class="error" id="product-error" role="alert"></p>
         ${garageButton(p)}
@@ -382,8 +383,8 @@
         <a class="text-link" href="#club">Drivers Club</a></div>
       </section>`;
   }
-  function editorialPhoto(photo, eager = false) {
-    return `<img src="./assets/${photo.file}.webp" width="1200" height="800" loading="${eager?'eager':'lazy'}" decoding="async" alt="${photo.alt}">`;
+  function editorialPhoto({file,alt,width=1440,height=960}, eager = false) {
+    return `<img src="./assets/${file}.webp" width="${width}" height="${height}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async" alt="${esc(alt)}">`;
   }
   function storyChapters(title, chapters, note = '') {
     return `<section class="shell story-chapters">
@@ -394,10 +395,32 @@
         ${chapter.link ? `<a class="text-link" href="${chapter.link.href}">${chapter.link.label}</a>` : ''}
       </article>`).join('')}</div></section>`;
   }
+  const collectionPDF = () => `./assets/docs/puerto-de-montana-${lang}.pdf`;
+  function lookbookPage() {
+    const frames = [
+      {file:'collection/llegada',width:867,height:1300,alt:t('Una chaqueta verde bosque a la entrada de un restaurante.','A forest-green jacket outside a restaurant.'),label:t('La llegada','The arrival')},
+      {file:'collection/visera-356',alt:t('Bordado del 356 escondido bajo la visera de una gorra azul.','356 embroidery hidden beneath the brim of a blue cap.'),label:t('Debajo de la visera','Beneath the brim'),href:'#producto/23'},
+      {file:'collection/sesion',alt:t('Modelo con camiseta hueso junto a un clásico verde durante una sesión.','Model in a bone tee beside a green classic during a shoot.'),label:t('La sesión','On set')},
+      {file:'collection/moodboard',alt:t('Fotos de una carretera y un 300 SL junto a muestras de tela y café.','Photos of a road and a 300 SL beside fabric swatches and coffee.'),label:t('La mesa de referencias','The reference table')},
+      {file:'collection/archivo',alt:t('Cámara de película junto a impresiones de un bordado y una ruta.','Film camera beside prints of embroidery and a road.'),label:t('El archivo visual','From the archive')}
+    ];
+    return heading('Valtorino · Collection 001','Lookbook.',t('Del taller a la carretera, y de la carretera a la mesa.','From the studio to the road, and from the road to the table.'))+
+      `<section class="shell lookbook-cover">
+        ${editorialPhoto({file:'collection/lookbook',width:867,height:1300,alt:t('Un modelo viste camiseta hueso y pantalón carbón en un café de montaña.','A model wears a bone tee and charcoal trousers at a mountain café.')},true)}
+        <div class="lookbook-copy"><img src="./assets/Firma-hueso.svg" width="220" height="60" alt="Valtorino">
+          <h2>Puerto de <em>Montaña.</em></h2><p>${t('Cortes actuales, algodón lavado y guiños discretos a los clásicos europeos.','Contemporary cuts, washed cotton and quiet references to European classics.')}</p>
+          <a class="button light" href="${collectionPDF()}" download>${t('Descargar edición en PDF','Download the PDF edition')}</a>
+        </div>
+      </section>
+      <section class="shell section"><div class="section-head"><h2>${t('Escenas de colección.','Scenes from the collection.')}</h2><a class="text-link" href="#tienda">${t('Ver la tienda','Explore the shop')}</a></div>
+        <div class="lookbook-grid">${frames.map(frame=>`<figure>${editorialPhoto(frame)}<figcaption>${frame.href?`<a class="text-link" href="${frame.href}">${frame.label}</a>`:frame.label}</figcaption></figure>`).join('')}</div>
+        <p class="meta-note">${t('Fotografía conceptual de Puerto de Montaña.','Concept photography for Puerto de Montaña.')}</p>
+      </section>`;
+  }
   function historyPage() {
     return heading(t('Sobre Valtorino', 'About Valtorino'), t('Nuestra historia.', 'Our story.')) +
       `<section class="shell editorial editorial-lead">
-        ${editorialPhoto({file:'editorial/studio',alt:t('Bocetos de un clásico, moldes y muestras de algodón sobre la mesa de diseño.', 'Classic car sketches, paper patterns and cotton samples on the design table.')}, true)}
+        ${editorialPhoto({file:'collection/taller',alt:t('Manos trazando la solapa de Ala Baja con tiza en el taller.', 'Hands tracing the Ala Baja pocket flap with tailor’s chalk.')}, true)}
         <div class="editorial-copy">
           <h2>${t('Vestirse para el trayecto.', 'Dress for the drive.')}</h2>
           <p>${t('Valtorino nace en Costa Rica de una idea: vestir una misma pieza para un encuentro de autos, una parada por café y una cena al volver a la ciudad.', 'Valtorino began in Costa Rica with one idea: a piece of clothing that feels at home at a car meet, a coffee stop and dinner back in town.')}</p>
@@ -406,13 +429,13 @@
         </div>
       </section>` +
       storyChapters(t('Del boceto al detalle.', 'From sketch to detail.'), [
-        {file:'editorial/pattern',alt:t('Moldes de papel, tiza y tijeras sobre algodón hueso.', 'Paper patterns, chalk and scissors on bone-colored cotton.'),
+        {file:'collection/patron',alt:t('Un boceto de carrocería y muestras de tela sobre la mesa del taller.', 'A car body sketch and fabric swatches on the studio table.'),
           title:t('El patrón', 'The pattern'),
           body:t('La solapa de Ala Baja parte de la apertura del 300 SL. El arco se lleva al bolsillo bajo de una camiseta boxy: se puede levantar con una mano y queda plano al cerrarlo.', 'The Ala Baja flap starts with the opening of the 300 SL door. The curve moves to a boxy tee’s low pocket: it lifts with one hand and sits flat when closed.')},
-        {file:'editorial/stitch',alt:t('Detalle conceptual de un bordado tonal bajo la solapa de algodón.', 'Conceptual view of tonal embroidery beneath a cotton pocket flap.'),
+        {file:'collection/bordado',alt:t('Firma de hilo tono sobre tono debajo de un puño levantado.', 'Tonal stitching of the signature under a folded cuff.'),
           title:t('El bordado', 'The embroidery'),
           body:t('El contraste de hilo se plantea sobre hueso, verde y carbón. La cadeneta acentúa la forma del detalle. Debajo de la solapa queda la firma, visible solo al levantarla.', 'The concept explores thread contrast on bone, green and charcoal. Chain stitch emphasizes the shape. The signature sits beneath the flap, visible when it is lifted.')},
-        {file:'hero',alt:t('La camiseta Ala Baja en hueso con la solapa levantada.', 'The bone Ala Baja tee with its pocket flap lifted.'),
+        {file:'collection/ala-baja',alt:t('La camiseta Ala Baja en hueso con la solapa levantada.', 'The bone Ala Baja tee with its pocket flap lifted.'),
           title:t('La prenda', 'The finished concept'),
           body:t('La tercera foto de la ficha muestra el gesto completo. Cambiá el color para ver cómo se lee el mismo detalle en cada variante.', 'The third product photo shows the full reveal. Change the color to see how the same detail reads on each variant.'),
           link:{href:'#producto/01',label:t('Explorar Ala Baja', 'Explore Ala Baja')}}
@@ -421,7 +444,7 @@
   function routePage() {
     return heading('Puerto de Montaña', t('La ruta.', 'The route.')) +
       `<section class="shell editorial editorial-lead route-lead">
-        ${editorialPhoto({file:'editorial/dawn',alt:t('Clásico verde en una curva de montaña costarricense al amanecer.', 'Green classic car on a Costa Rican mountain bend at dawn.')}, true)}
+        ${editorialPhoto({file:'collection/ruta',width:1440,height:810,alt:t('Gran turismo verde en un mirador de montaña después de la lluvia.', 'Green grand tourer at a mountain viewpoint after the rain.')}, true)}
         <div class="editorial-copy">
           <h2>${t('Neblina, café y la vuelta.', 'Mist, coffee and the drive back.')}</h2>
           <p>${t('Puerto de Montaña imagina una salida de madrugada entre curvas, bosque húmedo y el primer café del día. El camino marca los colores: verde bosque, hueso y negro lavado.', 'Puerto de Montaña imagines an early drive through bends, wet forest and the first coffee of the day. The road sets the colors: forest green, bone and washed black.')}</p>
@@ -430,7 +453,7 @@
         </div>
       </section>` +
       storyChapters(t('Tres momentos del camino.', 'Three moments on the road.'), [
-        {file:'route',alt:t('Un gran turismo clásico se detiene junto al bosque de montaña.', 'A classic grand tourer stopped beside a mountain forest.'),
+        {file:'editorial/dawn',alt:t('Un gran turismo clásico se detiene junto al bosque de montaña.', 'A classic grand tourer stopped beside a mountain forest.'),
           title:t('La salida', 'The departure'),
           body:t('El cielo frío y el asfalto húmedo llevan al azul tinta y al gris oscuro de Línea de Aire. El cierre permite usarla en capas al salir temprano.', 'The cool sky and wet pavement guide the ink blue and dark gray of the Air Line. The zip makes it easy to layer for an early start.'),
           link:{href:'#producto/10',label:t('Ver sudadera Línea de Aire','See the Air Line quarter zip')}},
@@ -447,27 +470,35 @@
   function clubPage() {
     const drive = nextDrive();
     const albums = clubEvents.filter(event=>event.photos.length);
+    const saved = [...garage].slice(0,2).map(get);
     return heading(t('La comunidad de Valtorino', 'The Valtorino community'), 'Drivers Club.') +
-      `<section class="shell editorial editorial-lead"><img src="./assets/club.webp" width="1000" height="720" alt="${t('Tablero y volante de un automóvil clásico', 'Classic car dashboard and steering wheel')}">
-        <div class="editorial-copy"><h2>${t('Una buena razón para manejar.', 'A good reason to drive.')}</h2>
-        <p>${t('Para quienes disfrutan los clásicos, una buena curva y la conversación que sigue al apagar el motor. El club empieza con salidas cortas, café y rutas para compartir.', 'For people who enjoy classics, a good bend and the conversation after the engine goes quiet. The club starts with short drives, coffee and routes to share.')}</p>
-        <a class="button" href="${instagram}" target="_blank" rel="noopener noreferrer">${t('Contactar por Instagram', 'Get in touch on Instagram')}</a></div></section>
-      <section class="shell club-drive">
-        <div><p class="eyebrow">${t('Próximo encuentro','Next meet')}</p>
+      `<div class="shell club-dashboard">
+      <section class="club-drive">
+        <p class="eyebrow">${t('Próximo encuentro','Next meet')}</p>
         <h2>${drive?t(...drive.title):t('Agenda por anunciar','Schedule to be announced')}</h2>
-        ${drive?`<p>${t(...drive.intro)}</p>`:`<p>${t('Las próximas fechas se anunciarán en @valtorino_.','New dates will be shared on @valtorino_.')}</p>`}</div>
-        ${drive?`<div class="drive-date"><p class="eyebrow">${driveStatus(drive)}</p><time datetime="${isoDay(drive.date)}">${driveDate(drive)}</time>
+        ${drive?`<div class="drive-date"><span class="status ${drive.confirmed?'stock':'preorder'}">${driveStatus(drive)}</span><time datetime="${isoDay(drive.date)}">${driveDate(drive)}</time>
         <p>${esc(t(...drive.logistics))}</p>
-        <a class="button" href="${calendarLink(drive)}" download="valtorino-${drive.id}.ics">${t('Guardar en calendario','Save to calendar')}</a></div>`:''}
+        <a class="button" href="${calendarLink(drive)}" download="valtorino-${drive.id}.ics">${t('Guardar en calendario','Save to calendar')}</a></div>`:
+        `<p>${t('Las próximas fechas se anunciarán en @valtorino_.','New dates will be shared on @valtorino_.')}</p>`}
+        ${editorialPhoto({file:'collection/encuentro',alt:t('Invitación de Drivers Club junto a una llave de clásico y café.','Drivers Club invitation beside a classic car key and coffee.')})}
       </section>
-      <section class="club-tools"><div class="shell club-tool-grid">
-        <article><h2>${t('Mi Garaje', 'My Garage')}</h2><p>${t('Guardá las piezas que querés tener a mano y retomá tu selección desde el mismo navegador.', 'Save the pieces you want to keep handy and return to them in the same browser.')}</p><a class="text-link" href="#garaje">${t('Abrir Mi Garaje', 'Open My Garage')} (${garage.size})</a></article>
-        <article><h2>${t('Cuaderno de ruta', 'Route journal')}</h2><p>${t('Seguí las tres escenas de Puerto de Montaña y descubrí los detalles que pasaron del carro a la prenda.', 'Follow the three scenes of Puerto de Montaña and discover the details that moved from car to clothing.')}</p><a class="text-link" href="#ruta">${t('Leer La Ruta', 'Read The Route')}</a></article>
-        <article><h2>${t('Novedades', 'News')}</h2><p>${t('Fechas de próximos encuentros y adelantos de piezas de la colección.', 'Upcoming meets and previews of future pieces.')}</p><a class="text-link" href="#novedades">${t('Consultar novedades', 'Check what’s new')}</a></article>
-      </div></section>
+      <section class="garage-preview">
+        <h2>${t('Mi Garaje.', 'My Garage.')}</h2>
+        <p>${saved.length?t('Volvé a tus piezas guardadas.','Return to your saved pieces.'):t('Guardá las piezas que querés volver a ver desde este navegador.','Save pieces you’d like to see again in this browser.')}</p>
+        ${saved.length?`<div class="product-grid">${saved.map(card).join('')}</div>`:`<div class="empty-state"><a class="button clear" href="#tienda">${t('Explorar las piezas','Explore the pieces')}</a></div>`}
+        <a class="text-link" href="#garaje">${t('Abrir Mi Garaje', 'Open My Garage')} (${garage.size})</a>
+      </section></div>
+      <section class="shell editorial editorial-lead club-story">
+        ${editorialPhoto({file:'collection/drivers-club',width:1440,height:810,alt:t('Un grupo conversa con café en una terraza, junto a un Jaguar clásico.','A group talks over coffee on a terrace near a classic Jaguar.')})}
+        <div class="editorial-copy"><h2>${t('Una buena razón para manejar.', 'A good reason to drive.')}</h2>
+          <p>${t('Salidas cortas, café y rutas para quienes disfrutan los clásicos.','Short drives, coffee and routes for people who enjoy classics.')}</p>
+          <div class="button-row"><a class="button" href="#ruta">${t('Leer La Ruta', 'Read The Route')}</a>
+            <a class="text-link" href="${instagram}" target="_blank" rel="noopener noreferrer">@valtorino_</a></div>
+        </div>
+      </section>
       <section class="shell club-album"><h2>${t('Álbum de salidas','Drive albums')}</h2>
         ${albums.length ? albums.map(event=>`<article><h3>${t(...event.title)}</h3><p>${driveDate(event)}</p>
-          <div class="chapter-grid">${event.photos.map(photo=>editorialPhoto({file:photo.file,alt:esc(t(...photo.alt))})).join('')}</div></article>`).join('') :
+          <div class="chapter-grid">${event.photos.map(photo=>editorialPhoto({file:photo.file,alt:t(...photo.alt)})).join('')}</div></article>`).join('') :
           `<p>${t('Acá aparecerán las fotos después de cada encuentro.','Photos will appear here after each meet.')}</p>
           <a class="text-link" href="#ruta">${t('Mientras tanto, recorré Puerto de Montaña','Explore Puerto de Montaña in the meantime')}</a>`}
       </section>`;
@@ -478,6 +509,20 @@
       <table><thead><tr><th scope="col">${t('Talla','Size')}</th><th scope="col">${t('Pecho','Chest')}</th><th scope="col">${t('Cintura','Waist')}</th></tr></thead><tbody>
       ${[['S','88–94','74–80'],['M','95–101','81–87'],['L','102–108','88–94'],['XL','109–116','95–102']].map(row=>`<tr><th scope="row">${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`).join('')}
       </tbody></table><p>${t('Medí el contorno con la cinta horizontal y sin apretarla. Si estás entre dos tallas y preferís un calce más suelto, considerá la mayor.','Measure with the tape level and relaxed. Between sizes? Consider the larger size for a looser fit.')}</p></div>`;
+  }
+  function helpPage() {
+    return heading(t('Guías y atención','Guides & support'),t('Ayuda para comprar.','Shopping help.'),t('Tallas, cuidados, envíos, cambios y contacto.','Sizing, care, delivery, returns and contact.'))+
+      `<div class="shell help-grid">
+        <section class="paper-panel"><h2>${t('Guía de tallas','Size guide')}</h2>${sizeGuide()}
+          <a class="text-link" href="${collectionPDF()}" download>${t('Descargar guía y lookbook (PDF)','Download the guide and lookbook (PDF)')}</a>
+          ${editorialPhoto({file:'collection/medidas',alt:t('Una camiseta hueso se mide sobre una mesa de taller.', 'A bone tee is measured on a worktable.')})}
+        </section>
+        <div class="help-topics">
+          <section class="paper-panel"><h2>${t('Cuidados','Care')}</h2><p>${t('Lavá del revés y cuidá el bordado.','Wash inside out and protect the embroidery.')}</p><a class="text-link" href="#cuidados">${t('Ver cuidados','View care guide')}</a></section>
+          <section class="paper-panel"><h2>${t('Envíos y cambios','Shipping & returns')}</h2><p>${t('Envío a todo Costa Rica y retiro coordinado desde','Shipping across Costa Rica and coordinated pickup from')} ${money(pickupMinimum)}.</p><a class="text-link" href="#envios">${t('Ver condiciones','View terms')}</a></section>
+          <section class="paper-panel"><h2>${t('Contacto','Contact')}</h2><p>${t('Escribinos por Instagram a','Find us on Instagram at')} ${igLink}.</p><a class="text-link" href="#contacto">${t('Ver contacto','View contact details')}</a></section>
+        </div>
+      </div>`;
   }
   function policyPage(route) {
     if (route==='tallas') return heading(t('Información','Information'),t('Guía de tallas.','Size guide.'),t('S a XL en prendas. Las gorras y varios accesorios usan talla única.','S to XL for clothing. Caps and several accessories come in one size.'))+
@@ -511,7 +556,12 @@
   function checkoutPage() {
     if (receipt) {
       return heading(t('Pedido simulado','Simulated order'),t('Pedido registrado.','Order recorded.'),t('La simulación se completó en este dispositivo.','The simulation completed on this device.'))+
-        `<div class="shell policy"><h2>${t('Referencia','Reference')} ${esc(receipt.id)}</h2><p>${t('Método de entrega','Delivery method')}: ${receipt.method==='pickup'?t('Retiro coordinado','Coordinated pickup'):t('Envío a Costa Rica','Shipping within Costa Rica')}.</p><p>${t('Total de muestra','Demo total')}: <strong>${money(receipt.total)}</strong>.</p><p class="demo-note">${t('Esta referencia sirve para probar la tienda. No se cobró dinero ni se enviaron datos.','This reference is for testing the shop. No payment was taken and no data was sent.')}</p><div class="button-row"><a class="button" href="#tienda">${t('Volver a la tienda','Back to the shop')}</a></div></div>`;
+        `<div class="shell receipt-layout"><section class="paper-panel"><span class="status stock">${t('Confirmado','Confirmed')}</span>
+          <h2>${t('Referencia','Reference')} ${esc(receipt.id)}</h2><p>${receipt.method==='pickup'?t('Retiro coordinado','Coordinated pickup'):t('Envío a Costa Rica','Shipping within Costa Rica')}</p>
+          <p class="receipt-total">${t('Total de muestra','Demo total')} <strong>${money(receipt.total)}</strong></p>
+          <p class="demo-note">${t('Esta referencia sirve para probar la tienda. No se cobró dinero ni se enviaron datos.','This reference is for testing the shop. No payment was taken and no data was sent.')}</p>
+          <div class="button-row"><a class="button clear" href="#tienda">${t('Volver a la tienda','Back to the shop')}</a></div>
+        </section>${editorialPhoto({file:'collection/empaque',alt:t('Una prenda verde envuelta en papel hueso con su etiqueta de Valtorino.','A forest-green garment wrapped in bone tissue with a Valtorino hangtag.')})}</div>`;
     }
     if (!cart.length) return heading(t('Bolsa','Bag'),t('Tu bolsa está vacía.','Your bag is empty.'))+
       `<div class="shell policy"><a class="button" href="#tienda">${t('Ver la colección','Browse the collection')}</a></div>`;
@@ -519,23 +569,24 @@
     const delivery = checkout.method==='ship';
     const provinces = [['San José','San José'],['Alajuela','Alajuela'],['Cartago','Cartago'],['Heredia','Heredia'],['Guanacaste','Guanacaste'],['Puntarenas','Puntarenas'],['Limón','Limón']];
     return heading(t('Modo de demostración','Demo mode'),t('Tu pedido.','Your order.'),t('Revisá los artículos, elegí la entrega y probá la confirmación.','Review the items, select delivery and test the confirmation.'))+
-      `<div class="shell checkout"><form id="checkout-form">
-        <p class="demo-note">${t('Usá datos de prueba. El pedido se simula en este navegador y no se cobra.','Use test details. The order is simulated in this browser and no payment is taken.')}</p>
+      `<div class="shell checkout"><aside class="paper-panel order-box"><h2>${t('Tu bolsa','Your bag')}</h2>
+        ${cart.map(x=>`<p class="order-line">${x.qty} × ${esc(name(get(x.id)))} · ${esc(get(x.id).colors[x.color][lang])} · ${sizeText(x.size)}</p>`).join('')}
+        ${cart.some(x=>get(x.id).state==='preorder')?`<p class="meta-note">${t('Incluye preventa. Plazo de producción por confirmar.','Includes a preorder item. Production lead time to be confirmed.')}</p>`:''}
+        ${displaySummary(checkout.method)}${currency==='USD'?`<p class="meta-note">${t('Conversión de muestra','Demo conversion')}: ₡${demoRate} / USD.</p>`:''}
+      </aside><form class="paper-panel" id="checkout-form"><h2>${t('Entrega','Delivery')}</h2>
         <label class="field">${t('Nombre de prueba','Test name')}<input name="name" type="text" required maxlength="80" autocomplete="off" value="${esc(checkout.name)}"></label>
         <label class="field">${t('Correo de prueba (opcional)','Test email (optional)')}<input name="email" type="email" maxlength="120" autocomplete="off" value="${esc(checkout.email)}" placeholder="prueba@example.com"></label>
-        <fieldset class="choice"><legend>${t('Entrega','Delivery')}</legend><div class="delivery-options">
+        <fieldset class="choice"><legend>${t('Método de entrega','Delivery method')}</legend><div class="delivery-options">
           <label><input type="radio" name="method" value="ship"${delivery?' checked':''}><span>${t('Envío a todo Costa Rica','Shipping across Costa Rica')} · ${money(shippingCRC)}</span></label>
           <label><input type="radio" name="method" value="pickup"${!delivery?' checked':''}${total()<pickupMinimum?' disabled':''}><span>${t('Retiro coordinado en persona','Coordinated in-person pickup')} · ${t('Desde','From')} ${money(pickupMinimum)}</span></label>
         </div></fieldset>
         ${delivery?`<label class="field">${t('Provincia','Province')}<select name="province" required>${option('',t('Elegí una provincia','Choose a province'),checkout.province)}${provinces.map(([value,label])=>option(value,label,checkout.province)).join('')}</select></label>
         <label class="field">${t('Dirección de prueba','Test address')}<input name="address" type="text" required maxlength="160" autocomplete="off" value="${esc(checkout.address)}"></label>`:`<p class="meta-note">${t('El punto de retiro se coordinaría después de confirmar un pedido real.','The pickup point would be coordinated after confirming a real order.')}</p>`}
         <label><input name="agreed" type="checkbox" required${checkout.agreed?' checked':''}> ${t('Revisé las','I reviewed the')} <a class="text-link" href="#envios">${t('condiciones de envío y cambios','shipping and return terms')}</a>.</label>
-        <button class="button" type="submit">${t('Confirmar pedido simulado','Confirm simulated order')}</button>
-      </form><aside class="order-box"><h2>${t('Resumen','Summary')}</h2>
-        ${cart.map(x=>`<p>${x.qty} × ${esc(name(get(x.id)))} · ${esc(get(x.id).colors[x.color][lang])} · ${sizeText(x.size)}</p>`).join('')}
-        ${cart.some(x=>get(x.id).state==='preorder')?`<p class="meta-note">${t('Incluye preventa. Plazo de producción por confirmar.','Includes a preorder item. Production lead time to be confirmed.')}</p>`:''}
-        ${displaySummary(checkout.method)}${currency==='USD'?`<p class="meta-note">${t('Conversión de muestra','Demo conversion')}: ₡${demoRate} / USD.</p>`:''}
-      </aside></div>`;
+      </form><section class="paper-panel confirm-box"><h2>${t('Confirmación','Confirmation')}</h2>
+        <p>${t('Usá datos de prueba. El pedido se simula en este navegador y no se cobra.','Use test details. The order is simulated in this browser and no payment is taken.')}</p>
+        <button class="button" type="submit" form="checkout-form">${t('Confirmar pedido simulado','Confirm simulated order')}</button>
+      </section></div>`;
   }
   function drawBag() {
     bag.innerHTML = `<div class="bag-inner"><div class="bag-head"><h2 id="bag-title">${t('Tu bolsa','Your bag')}</h2><button class="icon-button" id="bag-close" type="button" aria-label="${t('Cerrar bolsa','Close bag')}">×</button></div>
@@ -624,9 +675,11 @@
     else if (route==='tienda') {content.innerHTML=catalogPage();catalogResults();}
     else if (route==='novedades') content.innerHTML=heading(t('Valtorino','Valtorino'),t('Novedades.','News.'),t('Agenda del club y próximas piezas.','Club calendar and upcoming pieces.'))+`<div class="shell catalog-main">${news()}</div>`;
     else if (route==='historia') content.innerHTML=historyPage();
+    else if (route==='lookbook') content.innerHTML=lookbookPage();
     else if (route==='ruta') content.innerHTML=routePage();
     else if (route==='club') content.innerHTML=clubPage();
     else if (route==='garaje') content.innerHTML=garagePage();
+    else if (route==='ayuda') content.innerHTML=helpPage();
     else if (['tallas','cuidados','envios','contacto'].includes(route)) content.innerHTML=policyPage(route);
     else if (route==='pedido') content.innerHTML=checkoutPage();
     else content.innerHTML=heading('Valtorino',t('Página no disponible.','Page unavailable.'))+`<div class="shell policy"><a class="button" href="#tienda">${t('Regresar a la tienda','Back to shop')}</a></div>`;
@@ -674,6 +727,7 @@
       if (element.hasAttribute('data-color')) {
         selected.color=Number(element.dataset.color);
         content.querySelectorAll('[data-color]').forEach(button=>button.setAttribute('aria-pressed',String(button===element)));
+        $('product-color').textContent=p.colors[selected.color][lang];
         applyGallery(p);
       }
       if (element.hasAttribute('data-size')) {

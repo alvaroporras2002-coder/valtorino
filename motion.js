@@ -4,7 +4,7 @@
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pending = new Set();
   const recipes = [
-    ['.strip .shell span', 'strip'],
+    ['.lookbook-grid figcaption', 'caption'],
     ['.section-head', 'heading'],
     ['.filters', 'filters'],
     ['.result-bar', 'result'],
@@ -12,7 +12,7 @@
     ['.story-split > img, .editorial-lead > img', 'editorial-photo'],
     ['.story-copy, .editorial-copy', 'editorial-copy'],
     ['.editorial-chapter', 'chapter'],
-    ['.club-tool-grid article', 'club'],
+    ['.club-drive, .garage-preview', 'club'],
     ['.news > img', 'news-photo'],
     ['.news-entry', 'news-item'],
     ['.policy h2, .policy table', 'policy'],
